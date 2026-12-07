@@ -30,16 +30,34 @@ class SourceError(ValueError):
     """A source is down, blocks automated reads, or answered something unusable."""
 
 
+class _SameHostRedirects(urllib.request.HTTPRedirectHandler):
+    """Follow a redirect only to the same host over https: a redirect elsewhere would skip the
+    sitemap's host check and carry the User-Agent (OFF's holds the contact email). A refused
+    redirect surfaces as its HTTP 3xx error."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        old, new = urllib.parse.urlsplit(req.full_url), urllib.parse.urlsplit(newurl)
+        if new.scheme != "https" or new.hostname != old.hostname:
+            return None
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+_OPENER = urllib.request.build_opener(_SameHostRedirects())
+
+
 class Client:
-    def __init__(self, opener=urllib.request.urlopen, sleep=time.sleep, clock=time.monotonic):
+    def __init__(self, opener=_OPENER.open, sleep=time.sleep, clock=time.monotonic):
         self._open, self._sleep, self._clock = opener, sleep, clock
         self._last: dict[str, float] = {}
 
-    def get(self, url: str, wait: float = 0, off: bool = False) -> bytes | None:
+    def get(
+        self, url: str, wait: float = 0, off: bool = False, max_bytes: int | None = None
+    ) -> bytes | None:
         """The answer's bytes (gunzipped for a .gz URL), or None when the page does not exist.
 
         `wait`: the least seconds since the last request to the same host. `off`: an Open Food
-        Facts request, which sends the contact email."""
+        Facts request, which sends the contact email. `max_bytes`: a lower cap than MAX_BYTES."""
+        cap = min(max_bytes or MAX_BYTES, MAX_BYTES)
         host = urllib.parse.urlsplit(url).hostname or ""
         agent = _off_agent() if off else f"{_APP}/{__version__}"
         for retry in (*RETRY_WAITS_S, None):
@@ -47,7 +65,7 @@ class Client:
             request = urllib.request.Request(url, headers={"User-Agent": agent})
             try:
                 with self._open(request, timeout=TIMEOUT_S) as response:
-                    body = _capped(response.read(MAX_BYTES + 1), url)
+                    body = _capped(response.read(cap + 1), url, cap)
                 return _capped(_gunzip(body, url), url) if url.endswith(".gz") else body
             except urllib.error.HTTPError as err:
                 if err.code == 404:
@@ -85,9 +103,10 @@ def _off_agent() -> str:
     return off.user_agent()
 
 
-def _capped(body: bytes, url: str) -> bytes:
-    if len(body) > MAX_BYTES:
-        raise SourceError(f"{url}: answer too large (over {MAX_BYTES} bytes)")
+def _capped(body: bytes, url: str, cap: int | None = None) -> bytes:
+    cap = cap or MAX_BYTES
+    if len(body) > cap:
+        raise SourceError(f"{url}: answer too large (over {cap} bytes)")
     return body
 
 

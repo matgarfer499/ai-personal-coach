@@ -18,7 +18,7 @@ from datetime import date
 
 from coach import off
 from coach.catalogue import SOURCE
-from coach.supermarkets import Cached
+from coach.supermarkets import Cached, clip
 from coach.supermarkets.web import SourceError
 from coach.text import fold
 
@@ -58,7 +58,8 @@ def to_cached(raw: dict, chain: str, today: date) -> Cached | None:
         return None
     # The label's basis only: a pack unit (ml for a drink labelled per 100 g) is not one, and
     # `products add --from-cache` trusts this field.
-    if off.BASES.get(raw.get("nutrition_data_per")) is None:
+    basis = raw.get("nutrition_data_per")
+    if not isinstance(basis, str) or off.BASES.get(basis) is None:
         product |= {"per": None, "pack_size": None}
     categories = [c for c in raw.get("categories_tags") or [] if isinstance(c, str)]
     category = off._text(categories[-1].split(":", 1)[-1].replace("-", " ")) if categories else ""
@@ -66,9 +67,9 @@ def to_cached(raw: dict, chain: str, today: date) -> Cached | None:
     return Cached(
         key=f"off:{product['barcode']}",
         chain=chain,
-        product_name=product["name"],
-        brand=product["brand"] or "",
-        category=category or "",
+        product_name=clip(product["name"]),
+        brand=clip(product["brand"] or ""),
+        category=clip(category or ""),
         food="yes",
         ean=product["barcode"],
         pack_size=product["pack_size"],
@@ -86,7 +87,7 @@ def to_cached(raw: dict, chain: str, today: date) -> Cached | None:
 def _json(body: bytes | None, url: str) -> dict:
     try:
         answer = json.loads(body or b"{}")
-    except ValueError:
+    except (ValueError, RecursionError):
         raise SourceError(f"Open Food Facts answered something that is not JSON: {url}") from None
     if not isinstance(answer, dict):
         raise SourceError(f"Open Food Facts answered an unexpected shape: {url}")

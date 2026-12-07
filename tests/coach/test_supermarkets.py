@@ -462,3 +462,49 @@ def test_an_unknown_chain_is_refused_before_asking_for_the_contact(tmp_path, mon
     monkeypatch.delenv(off.CONTACT_ENV)
     with pytest.raises(ValueError, match="mercadona, lidl"):
         supermarkets.sync("Carrefour", tmp_path, DAY, client=client(FakeWeb([])))
+
+
+# --- hostile sources (security review) ---------------------------------------------------------
+
+
+def test_redirects_to_another_host_or_to_http_are_refused():
+    import urllib.request
+
+    handler = web._SameHostRedirects()
+    request = urllib.request.Request(
+        "https://world.openfoodfacts.org/x", headers={"User-Agent": "a"}
+    )
+    for target in ("https://evil.example/x", "http://world.openfoodfacts.org/x"):
+        assert handler.redirect_request(request, None, 302, "Found", {}, target) is None
+    same = handler.redirect_request(
+        request, None, 302, "Found", {}, "https://world.openfoodfacts.org/y"
+    )
+    assert same is not None and same.full_url == "https://world.openfoodfacts.org/y"
+
+
+def test_lidl_pages_are_read_without_regex_backtracking_and_with_a_size_cap():
+    hostile = (
+        b'<script type="application/ld+json">' * 20000 + b"unified_datalayer_product = {" * 20000
+    )
+    assert lidl._row(hostile, "11000009", "https://www.lidl.es/p/x/p11000009", DAY) is None
+    assert lidl.PAGE_MAX_BYTES < web.MAX_BYTES
+
+
+def test_long_text_is_clipped_and_an_unreadable_cache_is_a_clear_error(tmp_path):
+    hit = off_hit("8400000000011", "x" * 200_000)
+    row = offstore.to_cached(hit, "Mercadona", DAY)
+    assert len(row.product_name) == supermarkets.MAX_TEXT
+    file = supermarkets.path(tmp_path, "Mercadona")
+    file.parent.mkdir(parents=True)
+    file.write_text("key,chain\n" + "a," + "y" * 200_000 + "\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="mercadona.csv"):
+        supermarkets.load(tmp_path, "Mercadona")
+
+
+def test_deep_json_and_odd_field_types_are_skipped_not_crashes():
+    deep = "[" * 100_000 + "]" * 100_000
+    assert lidl._json(deep) == {}
+    with pytest.raises(web.SourceError):
+        offstore._json(deep.encode(), "https://world.openfoodfacts.org/x")
+    hit = off_hit("8400000000011", "Yogur") | {"nutrition_data_per": ["100g"]}
+    assert offstore.to_cached(hit, "Mercadona", DAY).per == ""

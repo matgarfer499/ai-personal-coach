@@ -13,7 +13,7 @@ import re
 import sys
 from datetime import date
 
-from coach.supermarkets import CHAIN_SITE, Cached
+from coach.supermarkets import CHAIN_SITE, Cached, clip
 from coach.supermarkets.web import SourceError
 
 NAME = "Lidl"
@@ -30,8 +30,12 @@ PAGE_INTERVAL_S = 1.5
 # convention: the data layer's categoryPrimary for food and drink (the other values seen on
 # 2026-12-07 were non-food: plants "P+F", household and online-shop paths).
 FOOD_CATEGORIES = ("Food",)
-JSON_LD = re.compile(r"<script[^>]*application/ld\+json[^>]*>(.*?)</script>", re.S)
-LAYER = re.compile(r"unified_datalayer_product\s*=\s*(\{.*?\})\s*</script>", re.S)
+# convention: the largest product page read (seen on 2026-12-07: about 0.4 MB) and the most
+# product pages one sync reads (916 that day): a hostile or broken site cannot stall the sync.
+PAGE_MAX_BYTES = 2_000_000
+MAX_PAGES = 5000
+JSON_LD = "application/ld+json"
+LAYER = "unified_datalayer_product"
 EAN = re.compile(r"[0-9]{8,14}")
 
 
@@ -51,9 +55,11 @@ def site_rows(client, today: date, brands: list[str]) -> list[Cached]:
             found = PRODUCT.fullmatch(loc)
             if found:
                 urls.setdefault(found.group(1), loc)
+    if len(urls) > MAX_PAGES:
+        raise SourceError(f"{len(urls)} product pages listed, over {MAX_PAGES}: site changed?")
     rows = []
     for done, (number, url) in enumerate(urls.items(), 1):
-        page = client.get(url, wait=PAGE_INTERVAL_S)
+        page = client.get(url, wait=PAGE_INTERVAL_S, max_bytes=PAGE_MAX_BYTES)
         row = _row(page, number, url, today) if page else None
         if row is not None:
             rows.append(row)
@@ -68,9 +74,7 @@ def site_rows(client, today: date, brands: list[str]) -> list[Cached]:
 
 def _row(page: bytes, number: str, url: str, today: date) -> Cached | None:
     html = page.decode("utf-8", "replace")
-    product = next(
-        (p for p in map(_json, JSON_LD.findall(html)) if p.get("@type") == "Product"), None
-    )
+    product = next((p for p in _ld_blocks(html) if p.get("@type") == "Product"), None)
     if product is None:
         return None
     name, brand = _text(product.get("name")), product.get("brand")
@@ -79,7 +83,7 @@ def _row(page: bytes, number: str, url: str, today: date) -> Cached | None:
     gtins = product.get("gtin13")
     gtin = gtins[0] if isinstance(gtins, list) and gtins else gtins
     ean = str(gtin) if isinstance(gtin, (str, int)) and EAN.fullmatch(str(gtin)) else ""
-    layer = _json(m.group(1)) if (m := LAYER.search(html)) else {}
+    layer = _object_after(html, LAYER)
     primary = _text(layer.get("categoryPrimary"))
     path = _text(layer.get("wonCategoryPrimary"))
     return Cached(
@@ -96,10 +100,35 @@ def _row(page: bytes, number: str, url: str, today: date) -> Cached | None:
     )
 
 
+def _ld_blocks(html: str):
+    """Each JSON-LD script's object, found with str.find (linear: no regex backtracking)."""
+    at = html.find(JSON_LD)
+    while at >= 0:
+        start = html.find(">", at)
+        end = html.find("</script>", start)
+        if start < 0 or end < 0:
+            return
+        yield _json(html[start + 1 : end])
+        at = html.find(JSON_LD, end)
+
+
+def _object_after(html: str, name: str) -> dict:
+    """The JSON object right after `name = ` (the data layer), or {}."""
+    at = html.find(name)
+    start = html.find("{", at) if at >= 0 else -1
+    if start < 0:
+        return {}
+    try:
+        value, _ = json.JSONDecoder().raw_decode(html, start)
+    except (ValueError, RecursionError):
+        return {}
+    return value if isinstance(value, dict) else {}
+
+
 def _json(text: str) -> dict:
     try:
         value = json.loads(text)
-    except ValueError:
+    except (ValueError, RecursionError):
         return {}
     return value if isinstance(value, dict) else {}
 
@@ -107,4 +136,4 @@ def _json(text: str) -> dict:
 def _text(value) -> str:
     if not isinstance(value, str):
         return ""
-    return " ".join("".join(c if c.isprintable() else " " for c in value).split())
+    return clip(" ".join("".join(c if c.isprintable() else " " for c in value).split()))

@@ -115,6 +115,8 @@ Every one is labelled where it lives: `# convention:` in code, "convention", "he
 | `supermarkets.offstore.PAGE_SIZE`, `SEARCH_INTERVAL_S`, `READ_INTERVAL_S` | 100 products a page; 7 s between searches, 4.5 s between product reads | Open Food Facts' page limit and its 10 searches and 15 reads a minute per IP, with a margin |
 | `supermarkets.offstore.MAX_HITS` | 10,000 hits | Search-a-licious pages through at most this many hits (Elasticsearch's window); a store tag with more is cut there |
 | `supermarkets.lidl.PRODUCT` | in-store product pages have 8-digit ids | the 9-digit ids starting 100 are the online shop's non-food range (3 of 3 sampled on 2026-12-07), which a receipt never holds |
+| `supermarkets.lidl.PAGE_MAX_BYTES`, `MAX_PAGES` | 2,000,000 bytes a page; 5000 pages a sync | a product page was about 0.4 MB and the in-store range 916 pages on 2026-12-07; a hostile or broken site cannot stall the sync |
+| `supermarkets.MAX_TEXT` | 500 characters | the longest name, brand or category kept from a source; longer text is cut so a hostile entry cannot make the cache unreadable |
 | `supermarkets.lidl.PAGE_INTERVAL_S` | 1.5 s | one product page at a time, like a person browsing |
 | `supermarkets.lidl.FOOD_CATEGORIES` | `Food` | the data layer's `categoryPrimary` for food and drink; other values seen were non-food |
 | `supermarkets.match.MATCH_MIN`, `AMBIGUOUS_MARGIN` | 0.6; 0.05 | a product is a candidate from a score of 0.6 (of 1); two different products closer than 0.05 make a receipt line ambiguous, so /menu asks |

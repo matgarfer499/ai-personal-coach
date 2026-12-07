@@ -23,6 +23,9 @@ from coach.foods import NUMBERS, PER_UNITS, ROOT
 from coach.text import fold
 
 CHAIN_SITE = "chain site"
+# convention: the longest name, brand or category kept from a source (real ones are under 200
+# characters); longer text is cut, so a hostile entry cannot make the CSV unreadable.
+MAX_TEXT = 500
 # convention: a product whose name starts with one of these is not food (cleaning, hygiene,
 # household): marks rows the chain gives no category for, such as Mercadona's own list.
 NON_FOOD_WORDS = frozenset(
@@ -149,8 +152,17 @@ def load(data_dir: Path, chain: str) -> list[Cached]:
     file = path(data_dir, chain)
     if not file.exists():
         return []
-    with file.open(newline="", encoding="utf-8-sig") as handle:
-        return [Cached.from_row(r) for r in csv.DictReader(handle)]
+    try:
+        with file.open(newline="", encoding="utf-8-sig") as handle:
+            return [Cached.from_row(r) for r in csv.DictReader(handle)]
+    except (csv.Error, KeyError) as err:
+        raise ValueError(
+            f"{file.name} cannot be read ({err}): run `coach supermarkets sync` again"
+        ) from None
+
+
+def clip(text: str) -> str:
+    return text[:MAX_TEXT]
 
 
 def cached_chains(data_dir: Path) -> list[str]:
