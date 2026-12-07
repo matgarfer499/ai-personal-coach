@@ -121,7 +121,7 @@ def _score(query: list[str], item: _Indexed) -> float:
             if not other.isdigit():
                 score = _word_score(text[i], other)
                 if score > best:
-                    best, best_at = score, at
+                    best, best_at, used = score, at, 1
                 # Two receipt words may abbreviate one product word ("SEMI DESN").
                 if i + 1 < len(text) and other.startswith(joined := text[i] + text[i + 1]):
                     score = _word_score(joined, other)
@@ -206,8 +206,14 @@ def receipt(lines: list[str], rows: list[Cached]) -> list[dict]:
         query = words(rest)
         result = {"line": " ".join(rest.split()), "quantity": count, "weight_kg": kilos}
         found = _candidates(query, indexed)
-        # A total or payment line, unless a food product matches it ("BASE PIZZA").
-        if query and query[0] in RECEIPT_WORDS and not any(f.row.food == "yes" for _, f in found):
+        # A total, tax, bag or discount line, unless a food product's own name holds its first
+        # word and more ("BASE PIZZA"; not "BASE 21%", "BOLSA" or "DESCUENTO LECHE").
+        text = [w for w in query if not w.isdigit()]
+        product = len(text) > 1 and any(
+            f.row.food == "yes" and any(_word_score(text[0], w) == EXACT for w in f.identity)
+            for _, f in found
+        )
+        if query and query[0] in RECEIPT_WORDS and not product:
             results.append(result | {"status": "non_food", "ask": False, "candidates": []})
             continue
         shown = [_view(score, item) for score, item in found[:CANDIDATES]]

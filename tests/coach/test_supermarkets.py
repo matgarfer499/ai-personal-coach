@@ -448,3 +448,17 @@ def test_sync_marks_unknown_rows_whose_first_word_is_never_food(tmp_path):
     supermarkets.sync("mercadona", tmp_path, DAY, client=client(fake))
     food = {r.key: r.food for r in supermarkets.load(tmp_path, "mercadona")}
     assert food == {"web:101": "", "web:102": "no", "web:104": "no"}
+
+
+def test_a_dropped_connection_is_a_source_error():
+    def reset(request, timeout):
+        raise ConnectionResetError("reset by peer")
+
+    with pytest.raises(web.SourceError, match="could not reach"):
+        web.Client(opener=reset, sleep=lambda s: None, clock=lambda: 0.0).get("https://a.example/")
+
+
+def test_an_unknown_chain_is_refused_before_asking_for_the_contact(tmp_path, monkeypatch):
+    monkeypatch.delenv(off.CONTACT_ENV)
+    with pytest.raises(ValueError, match="mercadona, lidl"):
+        supermarkets.sync("Carrefour", tmp_path, DAY, client=client(FakeWeb([])))

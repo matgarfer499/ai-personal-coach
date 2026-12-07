@@ -203,3 +203,19 @@ def test_close_non_food_rivals_make_a_non_food_line_not_an_ambiguous_one():
         row("web:61", "Detergente ropa marca liquido botella", food="no"),
     ]
     assert one("DETERG. ROPA", rows)["status"] == "non_food"
+
+
+def test_a_tax_bag_or_discount_line_never_matches_a_food_product():
+    rows = [
+        *ROWS,
+        row("off:8400000000042", "Base pizza fina", ean="8400000000042", values=True),
+        row("off:8400000000103", "Canonigos bolsa", ean="8400000000103", values=True),
+    ]
+    for line in ("BASE 21% 4,13", "BOLSA 0,15", "DESCUENTO LECHE SEMIDESNATADA -0,30"):
+        assert one(line, rows)["status"] == "non_food", line
+
+
+def test_a_better_single_word_match_does_not_swallow_the_next_receipt_word():
+    # "MINI PIZZ": "minipizz" is a prefix of the first word, but "mini" matches the second one
+    # better; "PIZZ" then matches nothing and must not be credited.
+    assert one("MINI PIZZ", [row("web:70", "Minipizzas mini")])["candidates"] == []

@@ -63,10 +63,10 @@ class Client:
                     f"{host} answered HTTP {err.code}"
                     + (": it refuses automated reads; stopped" if err.code in (403, 429) else "")
                 ) from None
-            except (urllib.error.URLError, TimeoutError) as err:
-                raise SourceError(f"could not reach {host}: {err}") from None
             except http.client.HTTPException as err:
                 raise SourceError(f"could not read {host}'s answer: {err!r}") from None
+            except OSError as err:  # URLError, timeouts, a connection reset while reading
+                raise SourceError(f"could not reach {host}: {err}") from None
         raise AssertionError("unreachable")
 
     def _pace(self, host: str, wait: float) -> None:

@@ -227,11 +227,11 @@ def sync(chain: str, data_dir: Path, today: date, client=None, root: Path = ROOT
     from coach import off
     from coach.supermarkets import offstore, web
 
-    off.user_agent()  # no contact email: stop before the chain crawl, not after it
     known = sources()
     module = known.get(chain_key(chain))
     if module is None:
         raise ValueError(f"no source for {chain!r}: known chains are {', '.join(known)}")
+    off.user_agent()  # no contact email: stop before the chain crawl, not after it
     client = client or web.Client()
     info = chain_info(module.NAME, module.REGION, root)
     non_food = [fold(b) for b in info.get("non_food_brands") or []]

@@ -122,7 +122,7 @@ Every one is labelled where it lives: `# convention:` in code, "convention", "he
 | `supermarkets.match.EXTRA_PENALTY`, `EXTRA_MAX`, `BONUS` | 0.06 per unmatched product word, at most 5; 0.05 | the plainest product wins ("ARROZ REDONDO" is the plain rice, not the parboiled one): one extra word costs more than `AMBIGUOUS_MARGIN`; a number on both sides, or the line's first word matching the product's first, adds 0.05 |
 | `supermarkets.match.STOPWORDS`, `PACK_WORDS` | articles and prepositions; pack, format and unit words (pack, brick, botella, bandeja, pieza, racimo, g, kg, mg, ml, l...) | ignored when matching or when deciding that two rows are one product (a sitemap row and its Open Food Facts row) |
 | `supermarkets.NON_FOOD_WORDS` | detergente, suavizante, champú, gel, papel, pañales, toallitas and other cleaning, hygiene and household nouns | a row the chain gives no category for (Mercadona's own list) is marked non-food when its name starts with one; the receipt matcher then skips such lines instead of asking |
-| `supermarkets.match.RECEIPT_WORDS` | total, iva, tarjeta, efectivo, cambio, bolsa and similar | a receipt line starting with one is `non_food`, never asked about, unless a food product matches it ("BASE PIZZA") |
+| `supermarkets.match.RECEIPT_WORDS` | total, iva, tarjeta, efectivo, cambio, bolsa and similar | a receipt line starting with one is `non_food`, never asked about, unless a food product's name holds that word and the line has more words ("BASE PIZZA"; not "BASE 21%" or "DESCUENTO LECHE") |
 | `supermarkets.match.CANDIDATES`, `SEARCH_LIMIT` | 3 per receipt line; 10 search hits | enough to pick from without paging |
 
 ### In the skills (`.claude/skills/`)
