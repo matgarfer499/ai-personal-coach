@@ -1,16 +1,17 @@
-"""Open Food Facts rows for one chain: products tagged with its store or its own food brands.
+"""Open Food Facts rows for one chain: the products tagged with its store, sold in Spain.
 
-Checked live on 2026-12-07: API v2 search filters by `stores_tags`, `brands_tags` and
-`countries_tags` and gives at most 100 products a page; OFF allows 10 searches and 15 product
-reads a minute per IP. Each product goes through `off._product`, so its checks (values above
-100 g or 900 kcal per 100 g are missing, the label basis wins) are the same as for
-`coach products add`. Everything OFF returns is unverified, crowd-sourced data.
+Checked live on 2026-12-07: Search-a-licious (`off.SEARCH_URL`) filters with
+`stores:"mercadona" countries:"en:spain"` (7165 products; 1094 for Lidl), sorts by `code` and
+gives at most 100 a page. The API v2 search answered 503 to a paged pull even at 7 s spacing,
+and Search-a-licious has no brand tag field, so the store tag is the filter. OFF allows 10
+searches and 15 product reads a minute per IP. Each product goes through `off._product`, so its
+checks (values above 100 g or 900 kcal per 100 g are missing, the label basis wins) are the same
+as for `coach products add`. Everything OFF returns is unverified, crowd-sourced data.
 """
 
 from __future__ import annotations
 
 import json
-import math
 import re
 import urllib.parse
 from datetime import date
@@ -21,9 +22,10 @@ from coach.supermarkets import Cached
 from coach.supermarkets.web import SourceError
 from coach.text import fold
 
-SEARCH_URL = "https://world.openfoodfacts.org/api/v2/search"
 # convention: OFF's own page limit.
 PAGE_SIZE = 100
+# Search-a-licious pages through at most this many hits (Elasticsearch's window).
+MAX_HITS = 10_000
 # convention: seconds between OFF searches and between product reads: OFF's 10 searches and 15
 # reads a minute, with a margin (503s were seen at 7 s spacing on 2026-12-07; then we wait and
 # retry, web.RETRY_WAITS_S).
@@ -87,35 +89,35 @@ def _json(body: bytes | None, url: str) -> dict:
     return answer
 
 
-def pull(client, chain: str, store: str, brands: list[str], today: date) -> list[Cached]:
-    """Every product OFF tags with the store, then with each own brand; one row per EAN."""
+def pull(client, chain: str, store: str, today: date) -> list[Cached]:
+    """Every product OFF tags with the store in Spain; one row per EAN."""
     rows: dict[str, Cached] = {}
-    for field, value in [("stores_tags", store), *(("brands_tags", _tag(b)) for b in brands)]:
-        page = 1
-        while True:
-            query = urllib.parse.urlencode(
-                {
-                    field: value,
-                    "countries_tags": COUNTRY,
-                    "page_size": PAGE_SIZE,
-                    "page": page,
-                    "sort_by": "code",
-                    "fields": ",".join(FIELDS),
-                }
-            )
-            url = f"{SEARCH_URL}?{query}"
-            answer = _json(client.get(url, wait=SEARCH_INTERVAL_S, off=True), url)
-            hits = [h for h in answer.get("products") or [] if isinstance(h, dict)]
-            for hit in hits:
-                row = to_cached(hit, chain, today)
-                if row is not None:
-                    rows.setdefault(row.ean, row)
-            count = answer.get("count")
-            pages = math.ceil(count / PAGE_SIZE) if isinstance(count, int) else page
-            if not hits or page >= pages:
-                break
-            page += 1
-    return list(rows.values())
+    page = 1
+    while True:
+        query = urllib.parse.urlencode(
+            {
+                "q": f'stores:"{_tag(store)}" countries:"{COUNTRY}"',
+                "langs": "es,en",
+                "page_size": PAGE_SIZE,
+                "page": page,
+                "sort_by": "code",
+                "fields": ",".join(FIELDS),
+            }
+        )
+        url = f"{off.SEARCH_URL}?{query}"
+        answer = _json(client.get(url, wait=SEARCH_INTERVAL_S, off=True), url)
+        if answer.get("errors"):
+            raise SourceError(f"Open Food Facts refused the search: {answer['errors']!r:.200}")
+        hits = [h for h in answer.get("hits") or [] if isinstance(h, dict)]
+        for hit in hits:
+            row = to_cached(hit, chain, today)
+            if row is not None:
+                rows.setdefault(row.ean, row)
+        pages = answer.get("page_count")
+        last = min(pages, MAX_HITS // PAGE_SIZE) if isinstance(pages, int) else page
+        if not hits or page >= last:
+            return list(rows.values())
+        page += 1
 
 
 def read(client, chain: str, ean: str, today: date) -> Cached | None:

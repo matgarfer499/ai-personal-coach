@@ -6,6 +6,7 @@ import gzip
 import io
 import json
 import urllib.error
+import urllib.parse
 from datetime import date
 
 import pytest
@@ -282,37 +283,45 @@ def off_hit(code, name, brand="Marca", quantity=500, unit="g", stores="Mercadona
     }
 
 
-def page(count, *hits):
-    return json.dumps({"count": count, "page_size": 100, "products": list(hits)}).encode()
+def page(count, *hits, pages=None):
+    return json.dumps(
+        {"count": count, "page_count": pages if pages is not None else 1, "hits": list(hits)}
+    ).encode()
 
 
-def test_open_food_facts_pull_pages_by_store_and_brand_and_drops_duplicates(monkeypatch):
+def test_open_food_facts_pull_pages_by_store_in_spain_and_drops_duplicates(monkeypatch):
     monkeypatch.setattr(offstore, "PAGE_SIZE", 2)
-    store = "https://world.openfoodfacts.org/api/v2/search?stores_tags=mercadona"
-    brand = "https://world.openfoodfacts.org/api/v2/search?brands_tags=marca-propia"
     fake = FakeWeb(
         [
             (
-                store,
+                off.SEARCH_URL,
                 [
                     page(
-                        3, off_hit("8400000000011", "Yogur A"), off_hit("8400000000028", "Yogur B")
+                        4,
+                        off_hit("8400000000011", "Yogur A"),
+                        off_hit("8400000000028", "Yogur B"),
+                        pages=2,
                     ),
-                    page(3, off_hit("8400000000035", "Yogur C")),
+                    page(
+                        4,
+                        off_hit("8400000000035", "Yogur C"),
+                        off_hit("8400000000011", "Yogur A"),
+                        pages=2,
+                    ),
                 ],
             ),
-            (brand, page(1, off_hit("8400000000011", "Yogur A"))),
         ]
     )
-    slept = []
-    rows = offstore.pull(client(fake, slept), "Mercadona", "mercadona", ["Marca Propia"], DAY)
+    rows = offstore.pull(client(fake), "Mercadona", "mercadona", DAY)
     assert [r.ean for r in rows] == ["8400000000011", "8400000000028", "8400000000035"]
     first = rows[0]
     assert (first.key, first.source, first.nutrition_source) == ("off:8400000000011", OFF, OFF)
     assert (first.per, first.kcal, first.pack_size, first.pack_unit) == ("100 g", 60, 500, "g")
     assert (first.category, first.food, first.allergens) == ("yogurts", "yes", ("en:milk",))
-    assert len(fake.seen) == 3 and all("tester@example.org" in agent for _, agent in fake.seen)
-    assert all("countries_tags=en%3Aspain" in url for url, _ in fake.seen)
+    assert len(fake.seen) == 2 and all("tester@example.org" in agent for _, agent in fake.seen)
+    query = urllib.parse.parse_qs(urllib.parse.urlsplit(fake.seen[0][0]).query)
+    assert query["q"] == ['stores:"mercadona" countries:"en:spain"']
+    assert query["page"] == ["1"] and query["sort_by"] == ["code"]
 
 
 # --- sync --------------------------------------------------------------------------------------
@@ -333,7 +342,7 @@ def test_sync_joins_by_ean_only_fills_from_open_food_facts_and_marks_non_food(tm
             ),
             ("https://www.lidl.es/p/marca-sin-pagina", 404),
             # No product tagged with the store: the yogurt is filled by its EAN.
-            ("https://world.openfoodfacts.org/api/v2/search", page(0)),
+            (off.SEARCH_URL, page(0, pages=0)),
             (
                 "https://world.openfoodfacts.org/api/v3/product/4000000000017",
                 json.dumps(

@@ -227,8 +227,7 @@ def sync(chain: str, data_dir: Path, today: date, client=None, root: Path = ROOT
     own = info.get("own_brands") or []
     site = module.site_rows(client, today, brands=[*own, *(info.get("non_food_brands") or [])])
     site = [replace(r, food="no") if fold(r.brand) in non_food else r for r in site]
-    food_brands = [b for b in own if fold(b) not in non_food]
-    pulled = offstore.pull(client, module.NAME, module.OFF_STORE, food_brands, today)
+    pulled = offstore.pull(client, module.NAME, module.OFF_STORE, today)
     by_ean = {r.ean: r for r in pulled}
     joined = []
     for row in site:
