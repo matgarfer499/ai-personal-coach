@@ -23,6 +23,16 @@ from coach.foods import NUMBERS, PER_UNITS, ROOT
 from coach.text import fold
 
 CHAIN_SITE = "chain site"
+# convention: a product whose name starts with one of these is not food (cleaning, hygiene,
+# household): marks rows the chain gives no category for, such as Mercadona's own list.
+NON_FOOD_WORDS = frozenset(
+    "detergente suavizante lejia lavavajillas friegasuelos limpiador limpiahogar quitagrasas "
+    "champu acondicionador gel desodorante colonia perfume laca espuma panales toallitas "
+    "compresas tampones salvaslip papel servilletas panuelos jabon ambientador insecticida "
+    "estropajo bayeta fregona pilas dentifrico cepillo maquinilla cuchillas bastoncillos "
+    "algodon mascarilla serum maquillaje pintalabios esmalte tinte vela bolsas film "
+    "arena".split()
+)
 DIR = "supermarkets"
 FIELDS = [
     "key",
@@ -227,7 +237,7 @@ def sync(chain: str, data_dir: Path, today: date, client=None, root: Path = ROOT
     non_food = [fold(b) for b in info.get("non_food_brands") or []]
     own = info.get("own_brands") or []
     site = module.site_rows(client, today, brands=[*own, *(info.get("non_food_brands") or [])])
-    site = [replace(r, food="no") if fold(r.brand) in non_food else r for r in site]
+    site = [replace(r, food="no") if _not_food(r, non_food) else r for r in site]
     pulled = offstore.pull(client, module.NAME, module.OFF_STORE, today)
     by_ean = {r.ean: r for r in pulled}
     joined = []
@@ -239,6 +249,13 @@ def sync(chain: str, data_dir: Path, today: date, client=None, root: Path = ROOT
     _progress(f"{module.NAME}: {len(site)} chain rows, {len(pulled)} Open Food Facts rows")
     save([*joined, *by_ean.values()], data_dir, module.NAME)
     return _summary(data_dir, chain_key(module.NAME))
+
+
+def _not_food(row: Cached, non_food_brands: list[str]) -> bool:
+    if fold(row.brand) in non_food_brands:
+        return True
+    first = re.findall(r"[a-z]+", fold(row.product_name))[:1]
+    return row.food == "" and bool(first) and first[0] in NON_FOOD_WORDS
 
 
 def _with_values(row: Cached, values: Cached) -> Cached:

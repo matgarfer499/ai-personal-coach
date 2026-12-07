@@ -2,7 +2,8 @@
 
 The model reads the receipt photo and passes its lines as text; this only matches. A receipt word
 matches a product word exactly (singular or plural), as a prefix ("Q" queso, "DESN" desnatado),
-or as an abbreviation keeping the first letter and the letters' order ("PCHG" pechuga). Money on
+or as an abbreviation keeping the first letter and the letters' order ("PCHG" pechuga); two
+receipt words may abbreviate one product word ("SEMI DESN" semidesnatada). Money on
 a line is dropped and never echoed. Thresholds and word lists are conventions
 (docs/conventions.md), not knowledge rules: a match is a suggestion the client confirms.
 """
@@ -30,8 +31,9 @@ FULL_WORD_LETTERS = 3
 # abbreviation of a product word.
 EXACT, PREFIX, SHORT_PREFIX, ABBREVIATION = 1.0, 0.85, 0.6, 0.7
 # convention: each product word left unmatched costs this much, up to EXTRA_MAX words, so the
-# plainest product wins; a number on both sides, or the first words matching, adds BONUS.
-EXTRA_PENALTY, EXTRA_MAX, BONUS = 0.04, 5, 0.05
+# plainest product wins (more than AMBIGUOUS_MARGIN: one extra word tells two products apart);
+# a number on both sides, or the first words matching, adds BONUS.
+EXTRA_PENALTY, EXTRA_MAX, BONUS = 0.06, 5, 0.05
 # convention: words ignored on both sides (Spanish and English articles and prepositions).
 STOPWORDS = frozenset(
     "de del la las el los en con y al a para por un una the of and with in".split()
@@ -40,7 +42,8 @@ STOPWORDS = frozenset(
 # ("... hacendado pack 6") and its Open Food Facts row are one product.
 PACK_WORDS = frozenset(
     "pack brick bricks botella botellas bote lata latas tarro bandeja paquete bolsa caja malla "
-    "garrafa sobre sobres granel x g gr kg ml cl l ud uds unidad unidades".split()
+    "garrafa sobre sobres granel pieza piezas racimo docena aprox x g gr kg mg ml cl l ud uds "
+    "unidad unidades".split()
 )
 # convention: the first word of a receipt line that is not a product (totals, payment, the bag).
 RECEIPT_WORDS = frozenset(
@@ -111,20 +114,28 @@ def _score(query: list[str], item: _Indexed) -> float:
     free = list(item.words)
     total = weight_sum = 0.0
     first_hit = ""
-    for i, word in enumerate(text):
-        weight = min(len(word), FULL_WORD_LETTERS) / FULL_WORD_LETTERS
-        weight_sum += weight
-        best, best_at = 0.0, -1
+    i = 0
+    while i < len(text):
+        best, best_at, used = 0.0, -1, 1
         for at, other in enumerate(free):
             if not other.isdigit():
-                score = _word_score(word, other)
+                score = _word_score(text[i], other)
                 if score > best:
                     best, best_at = score, at
+                # Two receipt words may abbreviate one product word ("SEMI DESN").
+                if i + 1 < len(text) and other.startswith(joined := text[i] + text[i + 1]):
+                    score = _word_score(joined, other)
+                    if score >= best:
+                        best, best_at, used = score, at, 2
+        weight = sum(min(len(w), FULL_WORD_LETTERS) for w in text[i : i + used])
+        weight /= FULL_WORD_LETTERS
+        weight_sum += weight
         if best_at >= 0:
             if i == 0:
                 first_hit = free[best_at]
             free.pop(best_at)  # each product word answers one receipt word
         total += weight * best
+        i += used
     score = total / weight_sum
     if score == 0:
         return 0.0
@@ -200,12 +211,13 @@ def receipt(lines: list[str], rows: list[Cached]) -> list[dict]:
             results.append(result | {"status": "non_food", "ask": False, "candidates": []})
             continue
         shown = [_view(score, item) for score, item in found[:CANDIDATES]]
+        close = [f.row for s, f in found if found[0][0] - s < AMBIGUOUS_MARGIN - 1e-9]
         if not found:
             status = "no_match"
-        elif len(found) > 1 and found[0][0] - found[1][0] < AMBIGUOUS_MARGIN - 1e-9:
+        elif all(r.food == "no" for r in close):
+            status = "non_food"  # a rival that is or may be food makes the line ambiguous
+        elif len(close) > 1:
             status = "ambiguous"
-        elif found[0][1].row.food == "no":
-            status = "non_food"
         else:
             status = "matched"
         ask = status in ("ambiguous", "no_match")

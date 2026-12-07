@@ -189,6 +189,7 @@ MERCADONA_SITEMAP = b"""<?xml version="1.0" encoding="UTF-8"?>
   <url><loc>https://tienda.mercadona.es</loc></url>
   <url><loc>https://tienda.mercadona.es/product/101/pan-prueba-hacendado-paquete</loc></url>
   <url><loc>https://tienda.mercadona.es/product/102/gel-prueba-deliplus-bote</loc></url>
+  <url><loc>https://tienda.mercadona.es/product/104/detergente-ropa-marca-botella</loc></url>
   <url><loc>https://elsewhere.example/product/103/no-es-de-la-tienda</loc></url>
 </urlset>"""
 
@@ -199,6 +200,7 @@ def test_mercadona_rows_come_from_the_sitemap_only():
     assert [(r.key, r.product_name, r.brand) for r in rows] == [
         ("web:101", "Pan prueba hacendado paquete", "Hacendado"),
         ("web:102", "Gel prueba deliplus bote", "Deliplus"),
+        ("web:104", "Detergente ropa marca botella", ""),
     ]
     assert rows[0].url == "https://tienda.mercadona.es/product/101/pan-prueba-hacendado-paquete"
     assert rows[0].source == CHAIN_SITE and rows[0].ean == "" and not rows[0].has_values
@@ -439,3 +441,10 @@ def test_a_cut_answer_is_a_source_error():
 
     with pytest.raises(web.SourceError, match="could not read"):
         web.Client(opener=cut, sleep=lambda s: None, clock=lambda: 0.0).get("https://a.example/")
+
+
+def test_sync_marks_unknown_rows_whose_first_word_is_never_food(tmp_path):
+    fake = FakeWeb([(mercadona.SITEMAP_URL, MERCADONA_SITEMAP), (off.SEARCH_URL, page(0, pages=0))])
+    supermarkets.sync("mercadona", tmp_path, DAY, client=client(fake))
+    food = {r.key: r.food for r in supermarkets.load(tmp_path, "mercadona")}
+    assert food == {"web:101": "", "web:102": "no", "web:104": "no"}

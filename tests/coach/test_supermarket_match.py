@@ -175,3 +175,31 @@ def test_a_receipt_word_first_does_not_hide_a_food_product():
 def test_spanish_plurals_in_es_match_the_singular():
     rows = [row("web:40", "Limón granel"), row("web:41", "Melón piel de sapo")]
     assert one("LIMONES", rows)["candidates"][0]["key"] == "web:40"
+
+
+def test_two_receipt_words_can_abbreviate_one_product_word():
+    rows = [
+        row("off:8400000000066", "Leche desnatada", ean="8400000000066", values=True),
+        row("off:8400000000073", "Leche semidesnatada", ean="8400000000073", values=True),
+    ]
+    result = one("LECHE SEMI DESN", rows)
+    assert result["status"] == "matched"
+    assert result["candidates"][0]["key"] == "off:8400000000073"
+
+
+def test_one_extra_word_is_enough_to_tell_two_products_apart():
+    rows = [
+        row("off:8400000000080", "Arroz redondo", ean="8400000000080", values=True),
+        row("off:8400000000097", "Arroz redondo vaporizado", ean="8400000000097", values=True),
+        row("web:50", "Platano macho pieza"),
+    ]
+    assert one("ARROZ REDONDO", rows)["status"] == "matched"
+    assert one("PLATANO MACHO", rows)["candidates"][0]["key"] == "web:50"  # pieza is a pack word
+
+
+def test_close_non_food_rivals_make_a_non_food_line_not_an_ambiguous_one():
+    rows = [  # as the sync marks them: a non-food brand, a non-food first word
+        row("web:60", "Detergente ropa bosque verde botella", "Bosque Verde", food="no"),
+        row("web:61", "Detergente ropa marca liquido botella", food="no"),
+    ]
+    assert one("DETERG. ROPA", rows)["status"] == "non_food"
