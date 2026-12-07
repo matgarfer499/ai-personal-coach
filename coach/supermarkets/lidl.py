@@ -59,6 +59,10 @@ def site_rows(client, today: date, brands: list[str]) -> list[Cached]:
             rows.append(row)
         if done % 100 == 0:
             print(f"{NAME}: {done}/{len(urls)} product pages", file=sys.stderr, flush=True)
+    if not rows:
+        raise SourceError(
+            f"{SITEMAP_URL} led to no readable product page: the site may have changed"
+        )
     return rows
 
 

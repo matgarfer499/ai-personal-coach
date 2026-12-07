@@ -1749,7 +1749,7 @@ def cmd_products(profile: Profile, args: argparse.Namespace) -> dict:
         **found["values"],
         allergens=tuple(found["allergens"]),
         url=found["url"],
-        fetched_on=args.today or date.today(),
+        fetched_on=found.get("fetched_on") or args.today or date.today(),
         source=catalogue.LABEL_SOURCE if args.label else catalogue.SOURCE,
         pack_size=pack_size,
         replaces=replaces,
@@ -1811,6 +1811,7 @@ def _cached_product(args: argparse.Namespace) -> dict:
         "allergens": list(row.allergens),
         # The values are Open Food Facts': its page is their attribution (ODbL).
         "url": off.PAGE_URL.format(barcode=row.ean),
+        "fetched_on": row.checked_on,
     }
 
 

@@ -157,6 +157,7 @@ def test_a_cached_product_becomes_a_menu_item(capsys, data_dir):
     )
     assert (added["kcal"], added["pack_size"], added["allergens"]) == (120, 500, ["en:milk"])
     assert added["source"] == OFF and added["url"].startswith("https://world.openfoodfacts.org/")
+    assert added["fetched_on"] == DAY.isoformat()  # when the cache read OFF, not today
     code, out = run(capsys, data_dir, "foods", "search", "yogur", "griego")
     assert [p["barcode"] for p in out["products"]] == ["8400000000028"]
     code, out = run(capsys, data_dir, "menu", "--item", "Yogur griego natural=125")

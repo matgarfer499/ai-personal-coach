@@ -113,6 +113,7 @@ Every one is labelled where it lives: `# convention:` in code, "convention", "he
 | `supermarkets.web.TIMEOUT_S`, `MAX_BYTES` | 20 s; 20,000,000 bytes before or after gunzip | how long the catalogue sync waits for one answer; a bigger answer is refused, never truncated (the largest seen on 2026-12-07 was Mercadona's sitemap, about 1 MB) |
 | `supermarkets.web.RETRY_WAITS_S` | 30 s, then 60 s | waits before retrying a busy (HTTP 503) answer; then the sync stops and the previous cache stays |
 | `supermarkets.offstore.PAGE_SIZE`, `SEARCH_INTERVAL_S`, `READ_INTERVAL_S` | 100 products a page; 7 s between searches, 4.5 s between product reads | Open Food Facts' page limit and its 10 searches and 15 reads a minute per IP, with a margin |
+| `supermarkets.offstore.MAX_HITS` | 10,000 hits | Search-a-licious pages through at most this many hits (Elasticsearch's window); a store tag with more is cut there |
 | `supermarkets.lidl.PRODUCT` | in-store product pages have 8-digit ids | the 9-digit ids starting 100 are the online shop's non-food range (3 of 3 sampled on 2026-12-07), which a receipt never holds |
 | `supermarkets.lidl.PAGE_INTERVAL_S` | 1.5 s | one product page at a time, like a person browsing |
 | `supermarkets.lidl.FOOD_CATEGORIES` | `Food` | the data layer's `categoryPrimary` for food and drink; other values seen were non-food |
@@ -120,7 +121,7 @@ Every one is labelled where it lives: `# convention:` in code, "convention", "he
 | `supermarkets.match.EXACT`, `PREFIX`, `SHORT_PREFIX`, `ABBREVIATION`, `FULL_WORD_LETTERS` | 1, 0.85, 0.6, 0.7; words of 3+ letters count in full, 2 letters two thirds, 1 a third | a receipt word equal to a product word (singular or plural), its prefix ("DESN"), a 1-2 letter prefix ("Q"), or an abbreviation keeping the first letter and the order ("PCHG"); a single letter is weak evidence |
 | `supermarkets.match.EXTRA_PENALTY`, `EXTRA_MAX`, `BONUS` | 0.04 per unmatched product word, at most 5; 0.05 | the plainest product wins ("LECHE SEMI" is the plain milk, not the lactose-free one); a number on both sides, or the line's first word matching the product's first, adds 0.05 |
 | `supermarkets.match.STOPWORDS`, `PACK_WORDS` | articles and prepositions; pack and format words (pack, brick, botella, bandeja, g, kg, ml, l...) | ignored when matching or when deciding that two rows are one product (a sitemap row and its Open Food Facts row) |
-| `supermarkets.match.RECEIPT_WORDS` | total, iva, tarjeta, efectivo, cambio, bolsa and similar | a receipt line starting with one is `non_food`, never asked about |
+| `supermarkets.match.RECEIPT_WORDS` | total, iva, tarjeta, efectivo, cambio, bolsa and similar | a receipt line starting with one is `non_food`, never asked about, unless a food product matches it ("BASE PIZZA") |
 | `supermarkets.match.CANDIDATES`, `SEARCH_LIMIT` | 3 per receipt line; 10 search hits | enough to pick from without paging |
 
 ### In the skills (`.claude/skills/`)

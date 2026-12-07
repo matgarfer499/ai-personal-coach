@@ -53,6 +53,11 @@ cache lives in the data directory only.
 - Limits: 10 searches and 15 product reads a minute per IP; over them OFF answers 503 (seen
   twice at 7 s spacing during this research). OFF needs a contact email in the user agent
   (`COACH_OFF_CONTACT`, as in `coach/off.py`).
+- During the first real sync the v2 search kept answering 503 to a paged pull even after waits of
+  30 and 60 s. Search-a-licious (the search `coach/off.py` already uses) filters with
+  `stores:"mercadona" countries:"en:spain"` (7165 products; 1094 for Lidl), sorts by `code`,
+  returns `nutrition_data_per` and answered in about 0.2 s, so the pull uses it. It has no brand
+  tag field, so own-brand products not tagged with the store are not pulled.
 
 ## Design
 
@@ -77,8 +82,8 @@ protein_g, carbs_g, fat_g, fibre_g, allergens, source, nutrition_source, url, ch
 
 `coach/supermarkets/` holds the cache (`__init__.py`), polite HTTP (`web.py`), the OFF pull
 (`offstore.py`), the matcher (`match.py`) and one module per chain (`mercadona.py`, `lidl.py`). A
-chain module gives its display name, its site rows and its OFF store tag and food brands; adding a
-chain is one new module plus a line in the registry.
+chain module gives its display name, its site rows and its OFF store tag (own and non-food brands
+come from `region.yaml`); adding a chain is one new module plus a line in the registry.
 
 - HTTP: chain sites get `ai-personal-coach/<version>` with **no contact** (the email is for OFF
   only, a deliberate difference from `off.user_agent()`, which OFF requests still use); timeouts;

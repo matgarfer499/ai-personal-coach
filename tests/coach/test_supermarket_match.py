@@ -149,3 +149,29 @@ def test_search_finds_products_by_words(words):
 def test_search_without_words_is_refused():
     with pytest.raises(ValueError):
         match.search(["  ", "%"], ROWS)
+
+
+def test_a_pack_word_drops_only_the_number_after_it():
+    rows = [row("web:40", "Bote garbanzos cocidos"), row("web:41", "Garbanzos cocidos")]
+    # Same product apart from the pack word: one candidate, not two.
+    assert len(one("GARBANZOS COCIDOS", rows)["candidates"]) == 1
+
+
+def test_a_non_food_product_as_close_as_a_food_one_is_asked_not_skipped():
+    rows = [
+        row("web:50", "Crema antiarrugas", brand="Deliplus", food="no"),
+        row("web:51", "Crema catalana"),
+    ]
+    result = one("CREMA", rows)
+    assert result["status"] == "ambiguous" and result["ask"] is True
+
+
+def test_a_receipt_word_first_does_not_hide_a_food_product():
+    rows = [*ROWS, row("off:8400000000042", "Base pizza fina", ean="8400000000042", values=True)]
+    assert one("BASE PIZZA", rows)["status"] == "matched"
+    assert one("BOLSA PLASTICO", rows)["status"] == "non_food"
+
+
+def test_spanish_plurals_in_es_match_the_singular():
+    rows = [row("web:40", "Limón granel"), row("web:41", "Melón piel de sapo")]
+    assert one("LIMONES", rows)["candidates"][0]["key"] == "web:40"

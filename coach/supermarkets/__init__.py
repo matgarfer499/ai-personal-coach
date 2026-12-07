@@ -19,7 +19,6 @@ from dataclasses import dataclass, replace
 from datetime import date
 from pathlib import Path
 
-from coach.catalogue import SOURCE as OFF_SOURCE
 from coach.foods import NUMBERS, PER_UNITS, ROOT
 from coach.text import fold
 
@@ -215,8 +214,10 @@ def chain_info(name: str, region: str, root: Path = ROOT) -> dict:
 
 def sync(chain: str, data_dir: Path, today: date, client=None, root: Path = ROOT) -> dict:
     """Download the chain's range and its Open Food Facts values; replace its cache file."""
+    from coach import off
     from coach.supermarkets import offstore, web
 
+    off.user_agent()  # no contact email: stop before the chain crawl, not after it
     known = sources()
     module = known.get(chain_key(chain))
     if module is None:
@@ -252,7 +253,7 @@ def _with_values(row: Cached, values: Cached) -> Cached:
         per=values.per,
         **{n: getattr(values, n) for n in NUMBERS},
         allergens=values.allergens,
-        nutrition_source=OFF_SOURCE,
+        nutrition_source=values.nutrition_source,
     )
 
 

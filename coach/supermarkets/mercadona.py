@@ -3,7 +3,7 @@
 robots.txt (checked 2026-12-07) allows /sitemap.xml and /product pages and disallows /api, the
 only place with EANs and values, so the shop's API is never called. A product page holds only the
 name, which the sitemap's slug already gives, so pages are not fetched either. Values come from
-Open Food Facts rows tagged with the store or with Mercadona's own food brands.
+Open Food Facts rows tagged with the store in Spain (offstore.py).
 """
 
 from __future__ import annotations

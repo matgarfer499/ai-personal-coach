@@ -78,7 +78,8 @@ def _index(rows: list[Cached]) -> list[_Indexed]:
         identity, previous = [], ""
         for word in names:
             # "pack 6", "x 6": the number belongs to the pack word.
-            if word not in brand and word not in PACK_WORDS and previous not in PACK_WORDS:
+            pack_number = word.isdigit() and previous in PACK_WORDS
+            if word not in brand and word not in PACK_WORDS and not pack_number:
                 identity.append(word)
             previous = word if word in PACK_WORDS else ""
         content = [w for w in identity if not w.isdigit()]
@@ -89,6 +90,10 @@ def _index(rows: list[Cached]) -> list[_Indexed]:
 def _word_score(word: str, other: str) -> float:
     if word == other or word.rstrip("s") == other.rstrip("s"):
         return EXACT
+    if (word.endswith("es") and word[:-2] == other) or (
+        other.endswith("es") and other[:-2] == word
+    ):
+        return EXACT  # limones / limon (accents are already folded)
     if other.startswith(word):
         return PREFIX if len(word) >= FULL_WORD_LETTERS else SHORT_PREFIX
     if len(word) >= FULL_WORD_LETTERS and word[0] == other[0] and len(other) > len(word):
@@ -189,17 +194,18 @@ def receipt(lines: list[str], rows: list[Cached]) -> list[dict]:
         count, kilos, rest = _parse(line)
         query = words(rest)
         result = {"line": " ".join(rest.split()), "quantity": count, "weight_kg": kilos}
-        if query and query[0] in RECEIPT_WORDS:
+        found = _candidates(query, indexed)
+        # A total or payment line, unless a food product matches it ("BASE PIZZA").
+        if query and query[0] in RECEIPT_WORDS and not any(f.row.food == "yes" for _, f in found):
             results.append(result | {"status": "non_food", "ask": False, "candidates": []})
             continue
-        found = _candidates(query, indexed)
         shown = [_view(score, item) for score, item in found[:CANDIDATES]]
         if not found:
             status = "no_match"
-        elif found[0][1].row.food == "no":
-            status = "non_food"
         elif len(found) > 1 and found[0][0] - found[1][0] < AMBIGUOUS_MARGIN - 1e-9:
             status = "ambiguous"
+        elif found[0][1].row.food == "no":
+            status = "non_food"
         else:
             status = "matched"
         ask = status in ("ambiguous", "no_match")

@@ -7,11 +7,13 @@ Facts only (`off.user_agent()`, which OFF requests send). Prices are never reque
 from __future__ import annotations
 
 import gzip
+import http.client
 import io
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import zlib
 
 from coach import __version__, off
 
@@ -63,6 +65,8 @@ class Client:
                 ) from None
             except (urllib.error.URLError, TimeoutError) as err:
                 raise SourceError(f"could not reach {host}: {err}") from None
+            except http.client.HTTPException as err:
+                raise SourceError(f"could not read {host}'s answer: {err!r}") from None
         raise AssertionError("unreachable")
 
     def _pace(self, host: str, wait: float) -> None:
@@ -91,5 +95,5 @@ def _gunzip(body: bytes, url: str) -> bytes:
     try:
         with gzip.GzipFile(fileobj=io.BytesIO(body)) as handle:
             return handle.read(MAX_BYTES + 1)
-    except (OSError, EOFError) as err:
+    except (OSError, EOFError, zlib.error) as err:
         raise SourceError(f"{url}: not a gzip file ({err})") from None

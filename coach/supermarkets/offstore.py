@@ -24,7 +24,7 @@ from coach.text import fold
 
 # convention: OFF's own page limit.
 PAGE_SIZE = 100
-# Search-a-licious pages through at most this many hits (Elasticsearch's window).
+# convention: Search-a-licious pages through at most this many hits (Elasticsearch's window).
 MAX_HITS = 10_000
 # convention: seconds between OFF searches and between product reads: OFF's 10 searches and 15
 # reads a minute, with a margin (503s were seen at 7 s spacing on 2026-12-07; then we wait and
@@ -47,7 +47,7 @@ FIELDS = (
 
 
 def _tag(text: str) -> str:
-    """OFF's tag form of a brand ("Golden Sun" -> golden-sun)."""
+    """OFF's tag form of a store name ("Mercadona" -> mercadona)."""
     return re.sub(r"[^a-z0-9]+", "-", fold(text)).strip("-")
 
 
@@ -56,6 +56,10 @@ def to_cached(raw: dict, chain: str, today: date) -> Cached | None:
     product = off._product(raw)
     if not product["name"] or not off.BARCODE.fullmatch(product["barcode"]):
         return None
+    # The label's basis only: a pack unit (ml for a drink labelled per 100 g) is not one, and
+    # `products add --from-cache` trusts this field.
+    if off.BASES.get(raw.get("nutrition_data_per")) is None:
+        product |= {"per": None, "pack_size": None}
     categories = [c for c in raw.get("categories_tags") or [] if isinstance(c, str)]
     category = off._text(categories[-1].split(":", 1)[-1].replace("-", " ")) if categories else ""
     unit = {"100 g": "g", "100 ml": "ml"}.get(product["per"] or "", "")

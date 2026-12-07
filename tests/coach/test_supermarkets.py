@@ -384,3 +384,58 @@ def test_sync_joins_by_ean_only_fills_from_open_food_facts_and_marks_non_food(tm
 def test_sync_refuses_an_unknown_chain(tmp_path):
     with pytest.raises(ValueError, match="mercadona, lidl"):
         supermarkets.sync("Carrefour", tmp_path, DAY, client=client(FakeWeb([])))
+
+
+def test_lidl_without_product_pages_stops_instead_of_emptying_the_cache():
+    empty = gzip.compress(b"<urlset></urlset>")
+    fake = FakeWeb([(lidl.SITEMAP_URL, LIDL_INDEX), ("https://www.lidl.es/p/export/", empty)])
+    with pytest.raises(web.SourceError):
+        lidl.site_rows(client(fake), DAY, brands=[])
+    no_product = b"<html>no product block</html>"
+    fake = FakeWeb(
+        [
+            (lidl.SITEMAP_URL, LIDL_INDEX),
+            ("https://www.lidl.es/p/export/", LIDL_PRODUCTS),
+            ("https://www.lidl.es/p/", no_product),
+        ]
+    )
+    with pytest.raises(web.SourceError):
+        lidl.site_rows(client(fake), DAY, brands=[])
+
+
+def test_sync_asks_for_the_contact_email_before_any_request(tmp_path, monkeypatch):
+    monkeypatch.delenv(off.CONTACT_ENV)
+    fake = FakeWeb([])
+    with pytest.raises(ValueError, match=off.CONTACT_ENV):
+        supermarkets.sync("lidl", tmp_path, DAY, client=client(fake))
+    assert fake.seen == []
+
+
+def test_an_open_food_facts_row_without_values_gives_no_nutrition_source():
+    site = Cached(key="web:1", chain="Lidl", product_name="Pan", ean="4000000000017")
+    bare = Cached(key="off:4000000000017", chain="Lidl", product_name="Pan", source=OFF)
+    assert supermarkets._with_values(site, bare).nutrition_source == ""
+
+
+def test_a_corrupt_gzip_answer_is_a_source_error():
+    broken = gzip.compress(b"x" * 100)[:10] + b"\xff" * 20
+    fake = FakeWeb([("https://www.lidl.es/p/export/", broken)])
+    with pytest.raises(web.SourceError):
+        client(fake).get("https://www.lidl.es/p/export/ES/es/product_sitemap.xml.gz")
+
+
+def test_the_cache_takes_the_basis_from_the_label_never_from_the_pack_unit():
+    hit = off_hit("8400000000059", "Bebida", quantity=1000, unit="ml")
+    del hit["nutrition_data_per"]
+    row = offstore.to_cached(hit, "Mercadona", DAY)
+    assert (row.per, row.pack_size, row.nutrition_source, row.has_values) == ("", None, "", False)
+
+
+def test_a_cut_answer_is_a_source_error():
+    import http.client
+
+    def cut(request, timeout):
+        raise http.client.IncompleteRead(b"half")
+
+    with pytest.raises(web.SourceError, match="could not read"):
+        web.Client(opener=cut, sleep=lambda s: None, clock=lambda: 0.0).get("https://a.example/")
