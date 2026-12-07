@@ -210,3 +210,21 @@
   tags: [healthy, budget]
   why: "Vegan recipes built for flavour (Nisha Vora), well tested"
   checked_on: 2026-11-01
+- id: cookidoo-international
+  name: "Cookidoo (Thermomix, English)"
+  url: https://cookidoo.international/foundation/en-GB
+  kind: site
+  language: en
+  cuisines: [international]
+  tags: [thermomix]
+  why: "Vorwerk's official Thermomix recipe platform in English, written for the machine; most recipes need a subscription"
+  checked_on: 2026-12-07
+- id: skinnymixers
+  name: "Skinnymixers"
+  url: https://skinnymixers.com.au/
+  kind: site
+  language: en
+  cuisines: [australian, international]
+  tags: [thermomix, healthy]
+  why: "Healthy Thermomix recipes, many free, plus best-selling cookbooks"
+  checked_on: 2026-12-07

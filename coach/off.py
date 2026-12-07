@@ -113,17 +113,23 @@ def _number(value, limit: float) -> float | None:
 
 
 def _product(raw: dict) -> dict:
-    nutriments = raw.get("nutriments") or {}
+    nutriments = raw.get("nutriments")
+    nutriments = nutriments if isinstance(nutriments, dict) else {}
+    allergens = raw.get("allergens_tags")
+    allergens = allergens if isinstance(allergens, list) else []
     values = {
         name: _number(nutriments.get(key), MAX_KCAL_PER_100G if name == "kcal" else MAX_G_PER_100G)
         for name, key in NUTRIMENTS.items()
     }
     barcode = str(raw.get("code", ""))
-    per = BASES.get(raw.get("nutrition_data_per")) or UNITS.get(raw.get("product_quantity_unit"))
+    basis, unit = raw.get("nutrition_data_per"), raw.get("product_quantity_unit")
+    # Text only: an edited entry may hold a list, which a dict lookup cannot take.
+    basis, unit = (v if isinstance(v, str) else None for v in (basis, unit))
+    per = BASES.get(basis) or UNITS.get(unit)
     # The pack's net quantity, kept only in the unit the values are per (a 1000 ml pack of a
     # per-100 g product is no pack size in grams).
     quantity = _number(raw.get("product_quantity"), math.inf)
-    same_unit = per is not None and UNITS.get(raw.get("product_quantity_unit")) == per
+    same_unit = per is not None and UNITS.get(unit) == per
     return {
         "barcode": barcode,
         "name": _text(raw.get("product_name_es")) or _text(raw.get("product_name")),
@@ -138,7 +144,7 @@ def _product(raw: dict) -> dict:
         "pack_size": quantity if quantity and math.isfinite(quantity) and same_unit else None,
         "values": values,
         "missing": [name for name, value in values.items() if value is None],
-        "allergens": list(dict.fromkeys(filter(None, map(_text, raw.get("allergens_tags") or [])))),
+        "allergens": list(dict.fromkeys(filter(None, map(_text, allergens)))),
         "url": PAGE_URL.format(barcode=barcode),
     }
 

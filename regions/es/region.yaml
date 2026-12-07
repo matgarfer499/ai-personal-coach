@@ -11,14 +11,18 @@ food_sources:
   - fdc_sr_legacy  # regions/es/foods.csv; BEDCA returned no values through its public endpoint
 # Supermarket chains and their own brands. products_verified counts rows in products.csv; a chain
 # with 0 rows blocked automated reads of its product pages on 2026-10-24 (see README.md).
+# non_food_brands: own brands that sell no food (cosmetics, cleaning); `coach supermarkets sync`
+# marks their products non-food and never looks them up in Open Food Facts.
 chains:
   - name: Mercadona
     website: https://tienda.mercadona.es
     own_brands: [Hacendado, Deliplus, Bosque Verde]
+    non_food_brands: [Deliplus, Bosque Verde]
     products_verified: 0
   - name: Lidl
     website: https://www.lidl.es
     own_brands: [Milbona, Golden Sun, Realvalle, Nixe, Combino]
+    non_food_brands: [Cien, W5, Formil]
     products_verified: 0
   - name: Carrefour
     website: https://www.carrefour.es

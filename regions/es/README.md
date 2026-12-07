@@ -48,6 +48,26 @@ attribution. Catalogue rows never move into `products.csv`.
 Coverage varies: many basic own-brand products are in OFF, often without a fibre value, while
 some frozen ready meals are not.
 
+## Chain catalogues: Mercadona and Lidl (checked 2026-12-07)
+
+`coach supermarkets sync mercadona lidl` caches each chain's range in the data directory
+(`data/supermarkets/<chain>.csv`, gitignored, private: never commit or share it). Each row keeps
+its `source` (`chain site` or `Open Food Facts (unverified)`), its `nutrition_source`, the product
+URL and `checked_on`. No prices. What each source is and why (from `docs/plan-supermarkets.md`):
+
+| Chain | Range from | Values from | Not used |
+|---|---|---|---|
+| Mercadona | `tienda.mercadona.es/sitemap.xml` (allowed by `robots.txt`): name and URL | Open Food Facts rows tagged `mercadona` in Spain (EAN, pack size, values) | the shop's `/api` (disallowed by `robots.txt`), product pages (only the name), label photos |
+| Lidl | the product sitemap and each in-store product page (`/p/`, allowed): name, brand, EAN, category | Open Food Facts by EAN, and rows tagged `lidl` in Spain | search, offset and id query strings (disallowed), prices on the page |
+
+Mercadona's terms could not be read automatically (`/legal` is disallowed by `robots.txt` and
+`info.mercadona.es` answers 403); Lidl's legal notice forbids reproducing its contents for
+commercial purposes, so the cache stays a private, non-commercial copy. A sitemap row and an Open
+Food Facts row are never joined by name, only by EAN, so a Mercadona product can appear twice:
+once from the shop (name only) and once from Open Food Facts (with values); the receipt matcher
+treats them as one product. `non_food_brands` in `region.yaml` marks the own brands that sell no
+food. A product goes into menus with `coach products add EAN --chain CHAIN --from-cache`.
+
 ## What each chain's website allows (checked 2026-10-24)
 
 | Chain | Rows | Why |

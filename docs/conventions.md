@@ -110,6 +110,22 @@ Every one is labelled where it lives: `# convention:` in code, "convention", "he
 | `check_knowledge.MAX_SUPPORTS_CHARS` | 500 characters | longest `Supports:` line in `sources.md`, matching the research skill's step 4 (only the sentences that carry the claim's numbers) |
 | `research.SLUG_MAX` | 40 | research branch names stay readable |
 | `profile.EMERGENCY_NUMBER` | 2 to 6 digits | rejects typos in a client's emergency number (112, 911, 000) |
+| `supermarkets.web.TIMEOUT_S`, `MAX_BYTES` | 20 s; 20,000,000 bytes before or after gunzip | how long the catalogue sync waits for one answer; a bigger answer is refused, never truncated (the largest seen on 2026-12-07 was Mercadona's sitemap, about 1 MB) |
+| `supermarkets.web.RETRY_WAITS_S` | 30 s, then 60 s | waits before retrying a busy (HTTP 503) answer; then the sync stops and the previous cache stays |
+| `supermarkets.offstore.PAGE_SIZE`, `SEARCH_INTERVAL_S`, `READ_INTERVAL_S` | 100 products a page; 7 s between searches, 4.5 s between product reads | Open Food Facts' page limit and its 10 searches and 15 reads a minute per IP, with a margin |
+| `supermarkets.offstore.MAX_HITS` | 10,000 hits | Search-a-licious pages through at most this many hits (Elasticsearch's window); a store tag with more is cut there |
+| `supermarkets.lidl.PRODUCT` | in-store product pages have 8-digit ids | the 9-digit ids starting 100 are the online shop's non-food range (3 of 3 sampled on 2026-12-07), which a receipt never holds |
+| `supermarkets.lidl.PAGE_MAX_BYTES`, `MAX_PAGES` | 2,000,000 bytes a page; 5000 pages a sync | a product page was about 0.4 MB and the in-store range 916 pages on 2026-12-07; a hostile or broken site cannot stall the sync |
+| `supermarkets.MAX_TEXT` | 500 characters | the longest text field kept from a source or saved; longer text is cut so a hostile entry cannot make the cache unreadable |
+| `supermarkets.lidl.PAGE_INTERVAL_S` | 1.5 s | one product page at a time, like a person browsing |
+| `supermarkets.lidl.FOOD_CATEGORIES` | `Food` | the data layer's `categoryPrimary` for food and drink; other values seen were non-food |
+| `supermarkets.match.MATCH_MIN`, `AMBIGUOUS_MARGIN` | 0.6; 0.05 | a product is a candidate from a score of 0.6 (of 1); two different products closer than 0.05 make a receipt line ambiguous, so /menu asks |
+| `supermarkets.match.EXACT`, `PREFIX`, `SHORT_PREFIX`, `ABBREVIATION`, `FULL_WORD_LETTERS` | 1, 0.85, 0.6, 0.7; words of 3+ letters count in full, 2 letters two thirds, 1 a third | a receipt word equal to a product word (singular or plural), its prefix ("DESN"), a 1-2 letter prefix ("Q"), or an abbreviation keeping the first letter and the order ("PCHG"); a single letter is weak evidence |
+| `supermarkets.match.EXTRA_PENALTY`, `EXTRA_MAX`, `BONUS` | 0.06 per unmatched product word, at most 5; 0.05 | the plainest product wins ("ARROZ REDONDO" is the plain rice, not the parboiled one): one extra word costs more than `AMBIGUOUS_MARGIN`; a number on both sides, or the line's first word matching the product's first, adds 0.05 |
+| `supermarkets.match.STOPWORDS`, `PACK_WORDS` | articles and prepositions; pack, format and unit words (pack, brick, botella, bandeja, pieza, racimo, g, kg, mg, ml, l...) | ignored when matching or when deciding that two rows are one product (a sitemap row and its Open Food Facts row) |
+| `supermarkets.NON_FOOD_WORDS` | detergente, suavizante, champú, gel, papel, pañales, toallitas and other cleaning, hygiene and household nouns | a row the chain gives no category for (Mercadona's own list) is marked non-food when its name starts with one; the receipt matcher then skips such lines instead of asking |
+| `supermarkets.match.RECEIPT_WORDS` | total, iva, tarjeta, efectivo, cambio, bolsa and similar | a receipt line starting with one is `non_food`, never asked about, unless a product's name (food or unknown) holds that word and the line has more words ("BASE PIZZA"; not "BASE 21%" or "DESCUENTO LECHE") |
+| `supermarkets.match.CANDIDATES`, `SEARCH_LIMIT` | 3 per receipt line; 10 search hits | enough to pick from without paging |
 
 ### In the skills (`.claude/skills/`)
 

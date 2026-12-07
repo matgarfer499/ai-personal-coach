@@ -164,6 +164,18 @@ it. Products added this way are marked unverified (a product typed from its labe
 "values from the label"), and prices are never fetched. The PDF export
 needs the optional extra: `uv sync --extra pdf`.
 
+For Mercadona and Lidl the coach can keep each chain's range in a private cache:
+`uv run python -m coach supermarkets sync mercadona lidl` downloads it into
+`data/supermarkets/<chain>.csv` (never committed; `supermarkets refresh` updates it, `supermarkets
+status` shows the `checked_on` date). Mercadona's list comes from its shop's sitemap and Lidl's
+from its in-store product pages, as each site's `robots.txt` allows; the values come from Open
+Food Facts by EAN or by the chain's store tag, so they need `COACH_OFF_CONTACT` and are marked
+unverified. Mercadona takes a few minutes, Lidl about an hour (one page at a time). With it,
+`/menu` reads a photo of your receipt: it passes the lines to `coach supermarkets match`, which
+names the product of each line and flags the ones it is unsure of, so you are asked only about
+those, and the shopping list puts each product under its chain with the number of packs.
+Details and what each chain allows: [`docs/plan-supermarkets.md`](docs/plan-supermarkets.md).
+
 `/plan` can print the plan too: `uv run python -m coach plan export` writes `data/plan.pdf`
 (`--out FILE`, `--no-qr`), the plan with a video search link and QR code per exercise for
 checking technique (no exercise pictures). It aims at one page; a long plan may run over.
@@ -305,7 +317,9 @@ How the original evidence base was built, and its limits:
   Spain-specific foods. No supermarket's own product table ships with the template: no chain's
   terms clearly allow redistributing its data, and some (Mercadona, Carrefour, Dia, Alcampo)
   cannot be read without impersonating a browser. Products come from Open Food Facts instead,
-  which is crowd-sourced and marked unverified, or typed from the pack's label.
+  which is crowd-sourced and marked unverified, or typed from the pack's label. The Mercadona and
+  Lidl caches (`coach supermarkets sync`) stay in your data folder; a Mercadona product with no
+  Open Food Facts entry has its name only, and its values come from the label.
 - **One region, two languages, metric units:** Spain, Spanish and English, cm and kg (see
   "Using it outside Spain"). There is no seasonal produce calendar yet: the Spanish ministry's
   calendar is the intended source, but its reuse terms could not be confirmed.

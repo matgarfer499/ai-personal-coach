@@ -13,7 +13,7 @@ ROOT = Path(__file__).parent.parent.parent
 FILES = [ROOT / "recipe-sources.yaml", *sorted(ROOT.glob("regions/*/recipe-sources.yaml"))]
 FIELDS = {"id", "name", "url", "kind", "language", "cuisines", "tags", "why", "checked_on"}
 KINDS = {"site", "youtube"}
-TAGS = {"healthy", "quick", "budget", "batch", "beginner"}
+TAGS = {"healthy", "quick", "budget", "batch", "beginner", "thermomix"}
 SLUG = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 WHY_MAX = 120
 
@@ -75,6 +75,14 @@ def test_ids_and_urls_are_unique_across_files():
     for key in ("id", "url"):
         values = [entry[key] for entry in entries]
         assert len(values) == len(set(values)), [v for v in values if values.count(v) > 1]
+
+
+def test_thermomix_owners_have_sources_in_spanish_and_english():
+    """/menu prefers `thermomix` sources when the client's equipment lists one."""
+    tagged = [e for path in FILES for e in load(path) if "thermomix" in e["tags"]]
+    assert {e["language"] for e in tagged} >= {"es", "en"}
+    spain = load(ROOT / "regions" / "es" / "recipe-sources.yaml")
+    assert any("thermomix" in e["tags"] for e in spain)
 
 
 GOOD = {
