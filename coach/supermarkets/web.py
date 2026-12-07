@@ -66,7 +66,7 @@ class Client:
             try:
                 with self._open(request, timeout=TIMEOUT_S) as response:
                     body = _capped(response.read(cap + 1), url, cap)
-                return _capped(_gunzip(body, url), url) if url.endswith(".gz") else body
+                return _capped(_gunzip(body, url), url, cap) if url.endswith(".gz") else body
             except urllib.error.HTTPError as err:
                 if err.code == 404:
                     return None

@@ -219,3 +219,8 @@ def test_a_better_single_word_match_does_not_swallow_the_next_receipt_word():
     # "MINI PIZZ": "minipizz" is a prefix of the first word, but "mini" matches the second one
     # better; "PIZZ" then matches nothing and must not be credited.
     assert one("MINI PIZZ", [row("web:70", "Minipizzas mini")])["candidates"] == []
+
+
+def test_a_base_line_matches_a_chain_row_of_unknown_food_status():
+    # Mercadona's own rows carry no EAN, so their food status stays unknown (blank).
+    assert one("BASE PIZZA", [row("web:80", "Base pizza fina")])["status"] == "matched"

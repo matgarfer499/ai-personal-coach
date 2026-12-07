@@ -35,7 +35,7 @@ FOOD_CATEGORIES = ("Food",)
 PAGE_MAX_BYTES = 2_000_000
 MAX_PAGES = 5000
 JSON_LD = "application/ld+json"
-LAYER = "unified_datalayer_product"
+LAYER = re.compile(r"unified_datalayer_product\s*=\s*(?=\{)")
 EAN = re.compile(r"[0-9]{8,14}")
 
 
@@ -83,7 +83,7 @@ def _row(page: bytes, number: str, url: str, today: date) -> Cached | None:
     gtins = product.get("gtin13")
     gtin = gtins[0] if isinstance(gtins, list) and gtins else gtins
     ean = str(gtin) if isinstance(gtin, (str, int)) and EAN.fullmatch(str(gtin)) else ""
-    layer = _object_after(html, LAYER)
+    layer = _layer(html)
     primary = _text(layer.get("categoryPrimary"))
     path = _text(layer.get("wonCategoryPrimary"))
     return Cached(
@@ -102,24 +102,24 @@ def _row(page: bytes, number: str, url: str, today: date) -> Cached | None:
 
 def _ld_blocks(html: str):
     """Each JSON-LD script's object, found with str.find (linear: no regex backtracking)."""
-    at = html.find(JSON_LD)
+    at = html.find("<script")
     while at >= 0:
         start = html.find(">", at)
         end = html.find("</script>", start)
         if start < 0 or end < 0:
             return
-        yield _json(html[start + 1 : end])
-        at = html.find(JSON_LD, end)
+        if JSON_LD in html[at:start]:
+            yield _json(html[start + 1 : end])
+        at = html.find("<script", end)
 
 
-def _object_after(html: str, name: str) -> dict:
-    """The JSON object right after `name = ` (the data layer), or {}."""
-    at = html.find(name)
-    start = html.find("{", at) if at >= 0 else -1
-    if start < 0:
+def _layer(html: str) -> dict:
+    """The data layer's JSON object (`unified_datalayer_product = {...}`), or {}."""
+    found = LAYER.search(html)
+    if found is None:
         return {}
     try:
-        value, _ = json.JSONDecoder().raw_decode(html, start)
+        value, _ = json.JSONDecoder().raw_decode(html, found.end())
     except (ValueError, RecursionError):
         return {}
     return value if isinstance(value, dict) else {}

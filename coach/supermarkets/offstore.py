@@ -61,7 +61,8 @@ def to_cached(raw: dict, chain: str, today: date) -> Cached | None:
     basis = raw.get("nutrition_data_per")
     if not isinstance(basis, str) or off.BASES.get(basis) is None:
         product |= {"per": None, "pack_size": None}
-    categories = [c for c in raw.get("categories_tags") or [] if isinstance(c, str)]
+    tags = raw.get("categories_tags")
+    categories = [c for c in tags if isinstance(c, str)] if isinstance(tags, list) else []
     category = off._text(categories[-1].split(":", 1)[-1].replace("-", " ")) if categories else ""
     unit = {"100 g": "g", "100 ml": "ml"}.get(product["per"] or "", "")
     return Cached(

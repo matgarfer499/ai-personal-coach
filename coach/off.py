@@ -113,7 +113,10 @@ def _number(value, limit: float) -> float | None:
 
 
 def _product(raw: dict) -> dict:
-    nutriments = raw.get("nutriments") or {}
+    nutriments = raw.get("nutriments")
+    nutriments = nutriments if isinstance(nutriments, dict) else {}
+    allergens = raw.get("allergens_tags")
+    allergens = allergens if isinstance(allergens, list) else []
     values = {
         name: _number(nutriments.get(key), MAX_KCAL_PER_100G if name == "kcal" else MAX_G_PER_100G)
         for name, key in NUTRIMENTS.items()
@@ -141,7 +144,7 @@ def _product(raw: dict) -> dict:
         "pack_size": quantity if quantity and math.isfinite(quantity) and same_unit else None,
         "values": values,
         "missing": [name for name, value in values.items() if value is None],
-        "allergens": list(dict.fromkeys(filter(None, map(_text, raw.get("allergens_tags") or [])))),
+        "allergens": list(dict.fromkeys(filter(None, map(_text, allergens)))),
         "url": PAGE_URL.format(barcode=barcode),
     }
 

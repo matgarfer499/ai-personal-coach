@@ -206,11 +206,11 @@ def receipt(lines: list[str], rows: list[Cached]) -> list[dict]:
         query = words(rest)
         result = {"line": " ".join(rest.split()), "quantity": count, "weight_kg": kilos}
         found = _candidates(query, indexed)
-        # A total, tax, bag or discount line, unless a food product's own name holds its first
-        # word and more ("BASE PIZZA"; not "BASE 21%", "BOLSA" or "DESCUENTO LECHE").
+        # A total, tax, bag or discount line, unless a product's own name (food or unknown) holds
+        # its first word and more ("BASE PIZZA"; not "BASE 21%", "BOLSA" or "DESCUENTO LECHE").
         text = [w for w in query if not w.isdigit()]
         product = len(text) > 1 and any(
-            f.row.food == "yes" and any(_word_score(text[0], w) == EXACT for w in f.identity)
+            f.row.food != "no" and any(_word_score(text[0], w) == EXACT for w in f.identity)
             for _, f in found
         )
         if query and query[0] in RECEIPT_WORDS and not product:

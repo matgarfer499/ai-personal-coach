@@ -508,3 +508,37 @@ def test_deep_json_and_odd_field_types_are_skipped_not_crashes():
         offstore._json(deep.encode(), "https://world.openfoodfacts.org/x")
     hit = off_hit("8400000000011", "Yogur") | {"nutrition_data_per": ["100g"]}
     assert offstore.to_cached(hit, "Mercadona", DAY).per == ""
+
+
+def test_lidl_finds_the_product_and_data_layer_past_earlier_mentions():
+    page = lidl_page("Yogur", "MARCA", "4000000000017", "Food").replace(
+        b"<html>",
+        b'<html><link rel="alternate" type="application/ld+json" href="/x.json">'
+        b"<script>if (window.unified_datalayer_product) { track(); }</script>",
+    )
+    row = lidl._row(page, "11000001", "https://www.lidl.es/p/x/p11000001", DAY)
+    assert (row.product_name, row.food) == ("Yogur", "yes")
+
+
+def test_odd_off_container_types_are_skipped_not_crashes():
+    for field, value in (("nutriments", [1]), ("allergens_tags", 5), ("categories_tags", 5)):
+        row = offstore.to_cached(off_hit("8400000000011", "Yogur") | {field: value}, "M", DAY)
+        assert row.product_name == "Yogur", field
+
+
+def test_every_long_text_field_is_clipped_on_save_and_a_short_row_is_a_clear_error(tmp_path):
+    long = "x" * 200_000
+    rows = [Cached(key="web:1", chain="Mercadona", product_name=long, url=long, allergens=(long,))]
+    supermarkets.save(rows, tmp_path, "Mercadona")
+    (saved,) = supermarkets.load(tmp_path, "Mercadona")
+    assert len(saved.product_name) == len(saved.url) == supermarkets.MAX_TEXT
+    file = supermarkets.path(tmp_path, "Mercadona")
+    file.write_text(",".join(supermarkets.FIELDS) + "\nweb:1,Mercadona\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="mercadona.csv"):
+        supermarkets.load(tmp_path, "Mercadona")
+
+
+def test_a_gzip_answer_is_held_to_the_lower_cap():
+    fake = FakeWeb([("https://a.example/", gzip.compress(b"x" * 1000))])
+    with pytest.raises(web.SourceError, match="too large"):
+        client(fake).get("https://a.example/s.xml.gz", max_bytes=100)

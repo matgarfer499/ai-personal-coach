@@ -23,8 +23,9 @@ from coach.foods import NUMBERS, PER_UNITS, ROOT
 from coach.text import fold
 
 CHAIN_SITE = "chain site"
-# convention: the longest name, brand or category kept from a source (real ones are under 200
-# characters); longer text is cut, so a hostile entry cannot make the CSV unreadable.
+# convention: the longest text field kept from a source (real ones are under 200 characters);
+# longer text is cut, at the source and again on save, so a hostile entry cannot make the CSV
+# unreadable.
 MAX_TEXT = 500
 # convention: a product whose name starts with one of these is not food (cleaning, hygiene,
 # household): marks rows the chain gives no category for, such as Mercadona's own list.
@@ -119,19 +120,19 @@ class Cached:
         return {
             "key": self.key,
             "chain": self.chain,
-            "product_name": self.product_name,
-            "brand": self.brand,
-            "category": self.category,
+            "product_name": clip(self.product_name),
+            "brand": clip(self.brand),
+            "category": clip(self.category),
             "food": self.food,
             "ean": self.ean,
             "pack_size": number(self.pack_size),
             "pack_unit": self.pack_unit,
             "per": self.per,
             **{n: number(getattr(self, n)) for n in NUMBERS},
-            "allergens": ";".join(self.allergens),
+            "allergens": clip(";".join(self.allergens)),
             "source": self.source,
             "nutrition_source": self.nutrition_source,
-            "url": self.url,
+            "url": clip(self.url),
             "checked_on": self.checked_on.isoformat() if self.checked_on else "",
         }
 
@@ -155,7 +156,7 @@ def load(data_dir: Path, chain: str) -> list[Cached]:
     try:
         with file.open(newline="", encoding="utf-8-sig") as handle:
             return [Cached.from_row(r) for r in csv.DictReader(handle)]
-    except (csv.Error, KeyError) as err:
+    except (csv.Error, KeyError, AttributeError) as err:  # a short row's fields are None
         raise ValueError(
             f"{file.name} cannot be read ({err}): run `coach supermarkets sync` again"
         ) from None
