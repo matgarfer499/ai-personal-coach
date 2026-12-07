@@ -111,3 +111,30 @@
   tags: [healthy, batch]
   why: "Valencia chef for school and family food; recent posts are infant and BLW recipes, use for family meals only"
   checked_on: 2026-11-01
+- id: cookidoo-es
+  name: "Cookidoo (Thermomix España)"
+  url: https://cookidoo.es/foundation/es-ES
+  kind: site
+  language: es
+  cuisines: [spanish, mediterranean, international]
+  tags: [thermomix]
+  why: "Vorwerk's official Thermomix recipe platform, written for the machine's settings; most recipes need a subscription"
+  checked_on: 2026-12-07
+- id: velocidad-cuchara
+  name: "Velocidad Cuchara"
+  url: https://www.velocidadcuchara.com/
+  kind: site
+  language: es
+  cuisines: [spanish, mediterranean]
+  tags: [thermomix, beginner]
+  why: "Rosa Ardá's Thermomix blog since 2008: easy recipes and tricks for models TM21 to TM7"
+  checked_on: 2026-12-07
+- id: thermorecetas
+  name: "ThermoRecetas"
+  url: https://www.thermorecetas.com/
+  kind: site
+  language: es
+  cuisines: [spanish, mediterranean, international]
+  tags: [thermomix, beginner]
+  why: "Large Spanish Thermomix recipe blog, easy recipes for beginners and experienced cooks, many with video"
+  checked_on: 2026-12-07

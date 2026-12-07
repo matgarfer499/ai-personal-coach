@@ -1,6 +1,6 @@
 ---
 name: menu
-description: Use when the client wants meals for one or more days, dish or recipe ideas that fit their calorie and macro targets, a shopping list, to add a supermarket product, or to rate a dish, or types /menu.
+description: Use when the client wants meals for one or more days, dish or recipe ideas that fit their calorie and macro targets, a shopping list, to add a supermarket product or a receipt, or to rate a dish, or types /menu.
 argument-hint: "[days and preferences, e.g. 3 días, vegetariano]"
 ---
 
@@ -69,6 +69,11 @@ list. Every number comes from the CLI.
   Words match the start of words in the names; accents do not matter. Grams are for the food in
   the form its name gives (raw, cooked, drained). Catalogue products also show `barcode`,
   `chain`, `allergens` and `source`.
+- `coach supermarkets status`: the chain catalogues cached in `data/supermarkets/` (Mercadona,
+  Lidl), with `products`, `with_values` and `checked_on`. `coach supermarkets search WORD...`
+  finds products in the client's chains (their `chains` in tastes; `--chain CHAIN` for another):
+  name, brand, `ean`, `pack_size` and `pack_unit`, `has_values` and `source`. The first place to
+  look for a product the client buys.
 - `coach products search WORD --brand BRAND` searches Open Food Facts (OFF); nothing is saved.
 - Knowledge: `coach knowledge section nutrition "Protein distribution across meals"` and
   `coach knowledge section nutrition "Dietary fibre"`; for training days also
@@ -119,6 +124,10 @@ list. Every number comes from the CLI.
       covers goes to step 3).
       - Pick sources by the client's `cuisines`, `flavours`, `cooking_skill`,
         `cooking_minutes` and `budget`, using each source's `cuisines`, `language` and `tags`.
+      - When the client's `equipment` lists a Thermomix, prefer sources tagged `thermomix` for
+        dishes the machine suits (stews, creams and soups, sauces, doughs, steamed dishes in
+        the Varoma); the dish still needs its `minutes` and steps, and its items are checked
+        like any other.
       - Search within those sites first, e.g. `site:directoalpaladar.com garbanzos espinacas`.
       - Prefer a source whose dishes the client rated loved or liked: compare the domains of
         the `source` links in `coach recipes list`.
@@ -161,7 +170,17 @@ Every lunch and dinner dish, whatever its source:
 5. Ingredients. Map each ingredient to an exact name from `coach foods search`. When the client
    buys a specific product the CLI does not know (e.g. a frozen vegetable mix from their
    chain):
-   - Run `coach products search WORDS --brand BRAND` once per product (OFF allows about 10
+   - First the cached chain catalogue: `coach supermarkets search WORDS`. Pick the hit that is
+     the product with the client; one with `has_values` true goes in with
+     `coach products add EAN --chain CHAIN --from-cache` (no network; `--replaces` and
+     `--pack-size` work as below). Its values are Open Food Facts', unverified. A hit with no
+     values or no `ean` (Mercadona's own list gives only the name) goes in from its label, as
+     below. When `coach supermarkets status` shows no cache for a chain the client uses, or a
+     `checked_on` over a month old, tell the person running the coach that
+     `coach supermarkets sync CHAIN` (or `refresh`) downloads it again: it needs
+     `COACH_OFF_CONTACT`, takes from minutes (Mercadona) to about an hour (Lidl), and keeps the
+     copy private in the data directory.
+   - Not in the cache: run `coach products search WORDS --brand BRAND` once per product (OFF allows about 10
      searches a minute), pick the hit that is the product, confirm it with the client, then
      `coach products add BARCODE --chain CHAIN`. Add `--name NAME` or `--per "100 g"` when the
      CLI asks for them. A pack in ml is per 100 ml: its items are written in millilitres
@@ -194,6 +213,16 @@ Every lunch and dinner dish, whatever its source:
    - Never use a product whose `allergens` matches an allergy or intolerance, nor a disliked
      food. A product whose `allergens` contains `unknown` is never used for a client with any
      allergy or intolerance. Never fetch prices.
+   - A receipt photo ("esto es lo que compré"): read each product line as printed, without its
+     price, and run `coach supermarkets match "LINE" "LINE" ...` once for the whole receipt
+     (`--chain CHAIN` when the receipt names a chain the client's list lacks). Per line,
+     `status` says: `matched` (the first candidate, with `quantity`, `weight_kg` and its pack
+     size), `ambiguous` (two products are as close: ask which), `no_match` (ask what it is),
+     `non_food` (totals, payment, bags, cleaning or cosmetics: skip without asking). Show the
+     matched lines in one short table for the client to confirm, ask only about the lines with
+     `ask` true, then add the food products as above (`--from-cache` for those with values).
+     The receipt's text and photo stay in this conversation: never send them to a web search
+     or to Open Food Facts, and never write them to a file.
 6. Seasoning. Dried herbs, spices, salt, pepper, vinegar and lemon juice are free; anything
    else with energy (oil, butter, sauces, honey, cheese) is an item with grams, or millilitres
    for a product per 100 ml (a convention, see docs/conventions.md).
@@ -251,9 +280,11 @@ Every lunch and dinner dish, whatever its source:
    meal has `people` above 1 say the shopping amounts are multiplied for it (the PDF's recipe
    card gives that dish's amounts for its `people`, "para N personas"). A shopping line with
    `units` adds about how many of `unit_name` (the source's portion size, e.g. 12 large eggs)
-   its grams make, rounded up to whole units: quote it as approximate. "Cualquier tienda" (any
-   store) holds the base foods, which have no chain; a food moves under the client's chain only
-   once they add the product they buy there (step 5).
+   its grams make, rounded up to whole units: quote it as approximate. Chains come in the order
+   of the client's `chains`; a product line names the concrete product and `packs` (whole packs
+   of `pack_size`, rounded up). "Cualquier tienda" (any store) holds the base foods, which have
+   no chain; a food moves under the client's chain only once they add the product they buy
+   there (step 5, with `--replaces` for a generic food): the CLI never swaps one in by itself.
 10. Feedback. When the client says how a dish went, run
     `coach tastes rate "DISH" RATING --source URL`: `loved` ("me encantó"), `liked` ("estaba
     bien"), `disliked` ("no me gustó"), `never_again` ("no lo repetiría"). Ask when unclear.
@@ -301,6 +332,8 @@ days:
 
 - `data/tastes.yaml`, only through `coach tastes set` and `coach tastes rate`.
 - `data/catalogue.csv`, only through `coach products add`.
+- `data/supermarkets/<chain>.csv`, only through `coach supermarkets sync|refresh`, run by the
+  person running the coach (it takes long).
 - `data/recipes/`, only through `coach tastes rate` and `coach recipes save|remove`.
 - `data/menu-draft.yaml` (written by you), and `data/menus/<first date>.yaml` through
   `coach mealplan save` (its PDF, `<first date>.pdf`, through `coach mealplan export`).
