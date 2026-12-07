@@ -1,3 +1,4 @@
+import dataclasses
 import json
 from datetime import date
 
@@ -225,6 +226,34 @@ def test_shopping_list_sums_grams_by_chain(capsys, data_dir):
         "any": [{"name": "lentejas, crudas", "grams": 36.6}],
     }
     assert out["unknown"] == [] and "form" in out["note"]
+
+
+def test_shopping_groups_by_the_clients_chains_in_their_order(capsys, data_dir):
+    """Chains come in the client's tastes order, names compared folded ("mercadona" joins
+    "Mercadona"), products show their packs, generic foods stay under any."""
+    lower = dataclasses.replace(SKYR_PRODUCT, chain="eroski", pack_size=150.0)
+    catalogue.save([TEST_FOOD, lower], data_dir)
+    run(capsys, data_dir, "tastes", "set", "chains", "Lidl, Mercadona, Eroski")
+    run(capsys, data_dir, "mealplan", "save", str(write(data_dir, three_days())), "--kcal", "2000")
+    code, out = run(capsys, data_dir, "shopping")
+    assert code == 0
+    assert out["chains"] == {
+        "Mercadona": [{"name": "Comida de prueba", "grams": 5900}],
+        "Eroski": [{"name": SKYR, "grams": 150, "packs": 1, "pack_size": 150}],
+        "any": [{"name": "lentejas, crudas", "grams": 36.6}],
+    }
+    assert list(out["chains"]) == ["Mercadona", "Eroski", "any"]
+
+
+def test_chain_order_puts_the_clients_chains_first_and_any_last():
+    names = ["Eroski", "any", "Lidl", "Mercadona"]
+    assert mealplan.chain_order(names, ["mercadona", "Lidl"]) == [
+        "Mercadona",
+        "Lidl",
+        "Eroski",
+        "any",
+    ]
+    assert mealplan.chain_order(names, None) == ["Eroski", "Lidl", "Mercadona", "any"]
 
 
 def test_shopping_picks_the_newest_menu_or_the_one_named(capsys, data_dir):

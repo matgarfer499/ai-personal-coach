@@ -1,0 +1,95 @@
+"""Polite HTTP for the catalogue sync: paced per host, bounded in size, clear when a source fails.
+
+Chain sites get the app name and version with no contact: the client's email is for Open Food
+Facts only (`off.user_agent()`, which OFF requests send). Prices are never requested.
+"""
+
+from __future__ import annotations
+
+import gzip
+import io
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+from coach import __version__, off
+
+# convention: seconds to wait for one answer before giving up (as off.OFF_TIMEOUT_S).
+TIMEOUT_S = off.OFF_TIMEOUT_S
+# convention: the largest answer read, before or after gunzip (the biggest seen on 2026-12-07 was
+# Mercadona's sitemap at about 1 MB); a bigger one is refused, never truncated.
+MAX_BYTES = 20_000_000
+# convention: waits before retrying a busy (503) answer; then the sync stops with an error.
+RETRY_WAITS_S = (30, 60)
+
+
+class SourceError(ValueError):
+    """A source is down, blocks automated reads, or answered something unusable."""
+
+
+class Client:
+    def __init__(self, opener=urllib.request.urlopen, sleep=time.sleep, clock=time.monotonic):
+        self._open, self._sleep, self._clock = opener, sleep, clock
+        self._last: dict[str, float] = {}
+
+    def get(self, url: str, wait: float = 0, off: bool = False) -> bytes | None:
+        """The answer's bytes (gunzipped for a .gz URL), or None when the page does not exist.
+
+        `wait`: the least seconds since the last request to the same host. `off`: an Open Food
+        Facts request, which sends the contact email."""
+        host = urllib.parse.urlsplit(url).hostname or ""
+        agent = _off_agent() if off else f"{_APP}/{__version__}"
+        for retry in (*RETRY_WAITS_S, None):
+            self._pace(host, wait)
+            request = urllib.request.Request(url, headers={"User-Agent": agent})
+            try:
+                with self._open(request, timeout=TIMEOUT_S) as response:
+                    body = _capped(response.read(MAX_BYTES + 1), url)
+                return _capped(_gunzip(body, url), url) if url.endswith(".gz") else body
+            except urllib.error.HTTPError as err:
+                if err.code == 404:
+                    return None
+                if err.code == 503 and retry is not None:
+                    self._sleep(retry)
+                    continue
+                if err.code == 503:
+                    raise SourceError(
+                        f"{host} is busy or rate-limited (HTTP 503): try later"
+                    ) from None
+                raise SourceError(
+                    f"{host} answered HTTP {err.code}"
+                    + (": it refuses automated reads; stopped" if err.code in (403, 429) else "")
+                ) from None
+            except (urllib.error.URLError, TimeoutError) as err:
+                raise SourceError(f"could not reach {host}: {err}") from None
+        raise AssertionError("unreachable")
+
+    def _pace(self, host: str, wait: float) -> None:
+        last = self._last.get(host)
+        if last is not None and wait:
+            left = last + wait - self._clock()
+            if left > 0:
+                self._sleep(left)
+        self._last[host] = self._clock()
+
+
+_APP = off.APP_NAME
+
+
+def _off_agent() -> str:
+    return off.user_agent()
+
+
+def _capped(body: bytes, url: str) -> bytes:
+    if len(body) > MAX_BYTES:
+        raise SourceError(f"{url}: answer too large (over {MAX_BYTES} bytes)")
+    return body
+
+
+def _gunzip(body: bytes, url: str) -> bytes:
+    try:
+        with gzip.GzipFile(fileobj=io.BytesIO(body)) as handle:
+            return handle.read(MAX_BYTES + 1)
+    except (OSError, EOFError) as err:
+        raise SourceError(f"{url}: not a gzip file ({err})") from None

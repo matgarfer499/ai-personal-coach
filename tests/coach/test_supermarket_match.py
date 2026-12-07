@@ -1,0 +1,151 @@
+"""Receipt lines and searches against the cached chain catalogues. Invented products and lines."""
+
+import json
+from datetime import date
+
+import pytest
+
+from coach.supermarkets import CHAIN_SITE, Cached, match
+
+DAY = date(2026, 12, 1)
+OFF = "Open Food Facts (unverified)"
+
+
+def row(key, name, brand="", chain="Mercadona", ean="", food="", values=False, **extra):
+    numbers = (
+        {"per": "100 g", "kcal": 60.0, "protein_g": 10.0, "carbs_g": 3.0, "fat_g": 1.0}
+        if values
+        else {}
+    )
+    return Cached(
+        key=key,
+        chain=chain,
+        product_name=name,
+        brand=brand,
+        ean=ean,
+        food="yes" if values and not food else food,
+        source=OFF if key.startswith("off:") else CHAIN_SITE,
+        nutrition_source=OFF if values else "",
+        checked_on=DAY,
+        **numbers,
+        **extra,
+    )
+
+
+ROWS = [
+    row("web:1", "Leche semidesnatada hacendado brick", brand="Hacendado"),
+    row("off:8400000000011", "Leche semidesnatada", "Hacendado", ean="8400000000011", values=True),
+    row("web:2", "Leche semidesnatada sin lactosa hacendado brick", brand="Hacendado"),
+    row("web:3", "Batido de leche sabor cacao hacendado pack 6", brand="Hacendado"),
+    row("web:4", "Pechuga de pavo en lonchas finas hacendado paquete", brand="Hacendado"),
+    row("web:5", "Pechuga de pollo entera bandeja"),
+    row("web:6", "Yogur griego natural hacendado pack 6", brand="Hacendado"),
+    row("off:8400000000028", "Yogur griego natural", "Hacendado", ean="8400000000028", values=True),
+    row("web:7", "Queso rallado mozzarella hacendado paquete", brand="Hacendado"),
+    row("web:8", "Queso rallado emmental hacendado paquete", brand="Hacendado"),
+    row("web:9", "Detergente liquido bosque verde botella", brand="Bosque Verde", food="no"),
+    row("web:10", "Manzana golden granel"),
+    row(
+        "web:20",
+        "Yogur natural",
+        "Milbona",
+        chain="Lidl",
+        ean="4000000000017",
+        values=True,
+        pack_size=500.0,
+        pack_unit="g",
+    ),
+]
+
+
+def one(line, rows=ROWS):
+    return match.receipt([line], rows)[0]
+
+
+def test_an_exact_name_is_matched_and_the_plain_product_wins():
+    result = one("LECHE SEMIDESNATADA")
+    assert result["status"] == "matched"
+    assert result["ask"] is False
+    best = result["candidates"][0]
+    # The sitemap row and its OFF row are one product; the one with values represents it.
+    assert best["product_name"] == "Leche semidesnatada"
+    assert best["has_values"] is True and best["ean"] == "8400000000011"
+    names = [c["product_name"] for c in result["candidates"]]
+    assert "Leche semidesnatada hacendado brick" not in names
+
+
+def test_abbreviated_words_match_by_prefix_and_by_abbreviation():
+    assert one("PECH.PAVO FINAS")["candidates"][0]["key"] == "web:4"
+    assert one("PCHG PAVO FIN")["candidates"][0]["key"] == "web:4"
+    greek = one("YOG GRIEGO NAT")
+    assert greek["status"] == "matched"
+    assert greek["candidates"][0]["key"] == "off:8400000000028"
+
+
+def test_two_products_equally_close_make_the_line_ambiguous():
+    result = one("QUESO RALLADO")
+    assert result["status"] == "ambiguous"
+    assert result["ask"] is True
+    assert {c["key"] for c in result["candidates"][:2]} == {"web:7", "web:8"}
+
+
+def test_receipt_furniture_and_non_food_products_are_flagged_not_asked():
+    for line in ("TOTAL 23,45", "BOLSA PLASTICO 0,15", "TARJETA"):
+        result = one(line)
+        assert result["status"] == "non_food", line
+        assert result["ask"] is False
+    detergent = one("DETERG. LIQUIDO")
+    assert detergent["status"] == "non_food"
+    assert detergent["candidates"][0]["key"] == "web:9"
+
+
+def test_a_line_that_matches_nothing_is_asked():
+    result = one("XQZW KLMN")
+    assert result["status"] == "no_match"
+    assert result["ask"] is True
+    assert result["candidates"] == []
+
+
+def test_quantity_weight_and_prices():
+    counted = one("2 YOG GRIEGO NAT 3,10")
+    assert counted["quantity"] == 2
+    assert counted["candidates"][0]["key"] == "off:8400000000028"
+    weighed = one("MANZANA GOLDEN 0,456 kg 1,99 €/kg 0,91")
+    assert weighed["quantity"] == 1
+    assert weighed["weight_kg"] == 0.456
+    assert weighed["candidates"][0]["key"] == "web:10"
+    # Money on the line is dropped, never echoed back.
+    text = json.dumps(weighed, ensure_ascii=False)
+    assert "1,99" not in text and "0,91" not in text and "1.99" not in text
+
+
+def test_pack_size_and_chain_come_with_each_candidate():
+    best = one("YOGUR NATURAL")["candidates"][0]
+    assert best["chain"] == "Lidl"
+    assert (best["pack_size"], best["pack_unit"]) == (500.0, "g")
+    assert best["source"] == CHAIN_SITE and best["nutrition_source"] == OFF
+    assert best["score"] <= 1
+
+
+def test_receipts_are_matched_only_against_the_chains_given():
+    lidl = [r for r in ROWS if r.chain == "Lidl"]
+    assert one("LECHE SEMIDESNATADA", lidl)["status"] == "no_match"
+
+
+def test_digits_glued_to_words_are_split_and_count_a_little():
+    rows = [
+        row("web:30", "Pan integral 50 trigo hacendado paquete"),
+        row("web:31", "Pan integral 100 trigo hacendado paquete"),
+    ]
+    assert one("PAN INTEGRAL TRIGO50%", rows)["candidates"][0]["key"] == "web:30"
+
+
+@pytest.mark.parametrize("words", [["pavo"], ["pechuga", "pavo"], ["PECH", "pavo"]])
+def test_search_finds_products_by_words(words):
+    hits = match.search(words, ROWS)
+    assert hits[0]["key"] == "web:4"
+
+
+def test_search_without_words_is_refused():
+    with pytest.raises(ValueError):
+        match.search(["  ", "%"], ROWS)

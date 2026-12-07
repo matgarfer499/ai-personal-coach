@@ -43,6 +43,7 @@ from coach import (
     runs,
     safety,
     strength,
+    supermarkets,
     tastes,
     trend,
     zones,
@@ -70,6 +71,7 @@ from coach.regioncode import NO_REGION, real_region
 from coach.sessions.importers import base as importers  # the package registers importers
 from coach.sessions.model import ExerciseSet
 from coach.sessions.store import append, read_sets
+from coach.supermarkets import match as supermarket_match
 from coach.text import fold, fold_words
 from coach.text import number as say_number
 
@@ -844,8 +846,7 @@ def _export_menu(profile: Profile, args: argparse.Namespace) -> dict:
     path = _saved_menu(args)
     document, days = mealplan.load_draft(path)
     table = _menu_table(profile, args)
-    pantry = tastes.load_tastes(args.data_dir / "tastes.yaml").pantry or []
-    listed = mealplan.shopping(days, table, profile.language, pantry)
+    listed = _shopping(days, table, profile, args)
     out = _in_data_dir(args, args.out) if args.out else path.with_suffix(".pdf")
     export.write(out, document, days, table, listed, profile.language, qr=not args.no_qr)
     return {
@@ -856,11 +857,16 @@ def _export_menu(profile: Profile, args: argparse.Namespace) -> dict:
     }
 
 
+def _shopping(days, table, profile: Profile, args: argparse.Namespace) -> dict:
+    """The shopping list without the pantry, grouped by the client's chains in their order."""
+    current = tastes.load_tastes(args.data_dir / "tastes.yaml")
+    return mealplan.shopping(days, table, profile.language, current.pantry or [], current.chains)
+
+
 def cmd_shopping(profile: Profile, args: argparse.Namespace) -> dict:
     path = _saved_menu(args)
     _, days = mealplan.load_draft(path)
-    pantry = tastes.load_tastes(args.data_dir / "tastes.yaml").pantry or []
-    listed = mealplan.shopping(days, _menu_table(profile, args), profile.language, pantry)
+    listed = _shopping(days, _menu_table(profile, args), profile, args)
     return {
         "menu": _shown(args, path),
         "days": len(days),
@@ -1652,6 +1658,8 @@ def cmd_products(profile: Profile, args: argparse.Namespace) -> dict:
     if args.products_cmd == "search":
         hits = off.search(args.words, args.brand, args.limit, profile.language or "es")
         return {"source": catalogue.SOURCE, "hits": hits}
+    if args.label and args.from_cache:
+        raise ValueError("--from-cache takes the cached values: it does not go with --label")
     if not args.label:
         stray = [
             "--" + f.replace("label_", "").replace("_", "-")
@@ -1669,7 +1677,7 @@ def cmd_products(profile: Profile, args: argparse.Namespace) -> dict:
     else:
         if not args.barcode:
             raise ValueError("give a BARCODE, or --label to type the values from the pack")
-        found = off.product(args.barcode)
+        found = _cached_product(args) if args.from_cache else off.product(args.barcode)
         if found is None:
             raise ValueError(
                 f"{args.barcode} is not in Open Food Facts; check the barcode on the pack"
@@ -1776,6 +1784,74 @@ def cmd_products(profile: Profile, args: argparse.Namespace) -> dict:
         elif kind == foods.GAP:
             warnings.append(f"{lead} {reason}{again}")
     return {"added": product, "missing": product.missing(), "warnings": warnings}
+
+
+def _cached_product(args: argparse.Namespace) -> dict:
+    """A product of data/supermarkets/<chain>.csv by EAN, shaped as `off.product` returns it."""
+    rows = [r for r in supermarkets.load(args.data_dir, args.chain) if r.ean == args.barcode]
+    if not rows:
+        raise ValueError(
+            f"{args.barcode} is not in the {args.chain} cache: find its EAN with "
+            "`coach supermarkets search WORDS`, or sync the chain with `coach supermarkets sync`"
+        )
+    row = next((r for r in rows if r.has_values), None)
+    if row is None:
+        raise ValueError(
+            f"the {args.chain} cache has no values for {args.barcode}: add it from the label "
+            "with --label"
+        )
+    unit = foods.PER_UNITS[row.per]
+    return {
+        "barcode": row.ean,
+        "name": row.product_name,
+        "brand": row.brand,
+        "per": row.per,
+        "pack_size": row.pack_size if row.pack_unit == unit else None,
+        "values": {n: getattr(row, n) for n in foods.NUMBERS},
+        "allergens": list(row.allergens),
+        # The values are Open Food Facts': its page is their attribution (ODbL).
+        "url": off.PAGE_URL.format(barcode=row.ean),
+    }
+
+
+def _supermarket_chains(args: argparse.Namespace) -> list[str]:
+    """--chain, else the client's tastes chains that have a cache, else every cached chain."""
+    if args.chain:
+        return args.chain
+    cached = supermarkets.cached_chains(args.data_dir)
+    if not cached:
+        raise ValueError("no chain catalogue cached yet: run `coach supermarkets sync CHAIN` first")
+    mine = tastes.load_tastes(args.data_dir / "tastes.yaml").chains or []
+    return [c for c in mine if supermarkets.chain_key(c) in cached] or cached
+
+
+def cmd_supermarkets(profile: Profile, args: argparse.Namespace) -> dict:
+    command = args.supermarkets_cmd
+    if command == "status":
+        return {
+            "chains": supermarkets.status(args.data_dir),
+            "note": "private copies in the data dir, never shared; refresh them with "
+            "`coach supermarkets refresh` (or `sync CHAIN`)",
+        }
+    if command in ("sync", "refresh"):
+        names = args.chains if command == "sync" else supermarkets.cached_chains(args.data_dir)
+        if not names:
+            raise ValueError("nothing cached to refresh: run `coach supermarkets sync CHAIN`")
+        today = args.today or date.today()
+        return {"synced": [supermarkets.sync(c, args.data_dir, today) for c in names]}
+    chains = _supermarket_chains(args)
+    rows = supermarkets.load_chains(args.data_dir, chains)
+    if command == "search":
+        if args.limit < 1:
+            raise ValueError("--limit must be 1 or more")
+        return {"chains": chains, "hits": supermarket_match.search(args.words, rows, args.limit)}
+    return {
+        "chains": chains,
+        "lines": supermarket_match.receipt(args.lines, rows),
+        "note": "matched: the first candidate; ambiguous and no_match: ask the client; non_food: "
+        "receipt lines or products that are not food, skipped. Add a product to menus with "
+        "`coach products add EAN --chain CHAIN --from-cache`",
+    }
 
 
 # convention: a typed label kcal more than 50% away from its 4/4/9 value is refused unless
@@ -2197,7 +2273,38 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help='a generic food the shopping list buys this product for ("" clears it)',
     )
+    off_add.add_argument(
+        "--from-cache",
+        action="store_true",
+        help="take the product by EAN from data/supermarkets/<chain>.csv: no network",
+    )
     products_sub.add_parser("list", parents=[json_flag])
+
+    supermarkets_cmd = add(
+        "supermarkets",
+        cmd_supermarkets,
+        "chain catalogues in data/supermarkets/: sync, status, search, match receipt lines",
+    )
+    supermarkets_sub = supermarkets_cmd.add_subparsers(dest="supermarkets_cmd", required=True)
+    sync_cmd = supermarkets_sub.add_parser(
+        "sync", parents=[json_flag], help="CHAIN [CHAIN...]: download its range (mercadona, lidl)"
+    )
+    sync_cmd.add_argument("chains", nargs="+")
+    supermarkets_sub.add_parser("refresh", parents=[json_flag], help="sync every cached chain")
+    supermarkets_sub.add_parser("status", parents=[json_flag], help="cached chains and dates")
+    cached_search = supermarkets_sub.add_parser(
+        "search", parents=[json_flag], help="WORD [WORD...]"
+    )
+    cached_search.add_argument("words", nargs="+")
+    cached_search.add_argument("--limit", type=int, default=supermarket_match.SEARCH_LIMIT)
+    match_cmd = supermarkets_sub.add_parser(
+        "match", parents=[json_flag], help='receipt lines as text: "2 LECHE SEMI" "PAN BARRA"'
+    )
+    match_cmd.add_argument("lines", nargs="+")
+    for command in (cached_search, match_cmd):
+        command.add_argument(
+            "--chain", action="append", default=None, help="default: the client's chains"
+        )
 
     profile_cmd = add("profile", cmd_profile, "show or set data/profile.yaml fields")
     profile_sub = profile_cmd.add_subparsers(dest="profile_cmd", required=True)

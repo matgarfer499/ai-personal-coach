@@ -422,9 +422,16 @@ def saved(data_dir: Path) -> list[Path]:
 
 
 def shopping(
-    days: list[Day], table: list[Food], language: str | None, pantry: list[str] | None = None
+    days: list[Day],
+    table: list[Food],
+    language: str | None,
+    pantry: list[str] | None = None,
+    chains: list[str] | None = None,
 ) -> dict:
     """What to buy: amounts per food or product grouped by chain (`any` for generic foods).
+
+    Chain names are compared folded and listed in the client's `chains` order (tastes), spelt
+    as the client spells them; other chains follow alphabetically, `any` last.
 
     A batch (`servings: N`) is bought once, at N servings, however many days it is eaten on; any
     other dish is bought for each appearance. Grams (`grams`) and millilitres (`ml`) are listed
@@ -437,6 +444,7 @@ def shopping(
     ml converted with the food's density); a product with a `pack_size` gets `packs`, whole
     packs rounded up."""
     replaced = {fold(f.replaces): f for f in table if f.replaces}
+    spelt = {fold(c): c for c in chains or []}  # folded chain -> the name the list shows
     amounts: dict[str, dict[tuple[str, str], float]] = defaultdict(lambda: defaultdict(float))
     unit_g: dict[tuple[str, str], tuple[str, float]] = {}
     packs: dict[tuple[str, str], float] = {}
@@ -472,12 +480,13 @@ def shopping(
             food, amount, unit = _bought_as(food, amount, unit, table, replaced)
             label = food.name_en if language == "en" else food.name_es
             key = (label, unit)
-            amounts[food.chain or ANY_CHAIN][key] += amount * times
+            chain = spelt.setdefault(fold(food.chain or ANY_CHAIN), food.chain or ANY_CHAIN)
+            amounts[chain][key] += amount * times
             if food.unit_g and unit == "g":
                 unit_g[key] = (food.unit_name, food.unit_g)
             if food.pack_size and unit == food.unit:
                 packs[key] = food.pack_size
-    chains = sorted(amounts, key=lambda chain: (chain == ANY_CHAIN, fold(chain)))
+    order = chain_order(list(amounts), chains)
     # convention: amounts shown to 1 decimal (g/ml density conversions leave float noise).
     return {
         "chains": {
@@ -487,13 +496,23 @@ def shopping(
                 | _packs(total, packs.get((name, unit)))
                 for (name, unit), total in sorted(amounts[chain].items())
             ]
-            for chain in chains
+            for chain in order
         },
         "unknown": unknown,
         "batches": cooked,
         "eaten_out": eaten_out,
         "pantry_skipped": [skipped[key] for key in sorted(skipped)],
     }
+
+
+def chain_order(names: list[str], client: list[str] | None) -> list[str]:
+    """The client's chains first, in their order (compared folded), then the rest
+    alphabetically, `any` last."""
+    rank = {fold(c): i for i, c in enumerate(client or [])}
+    return sorted(
+        names,
+        key=lambda n: (n == ANY_CHAIN, rank.get(fold(n), len(rank)), fold(n)),
+    )
 
 
 # nutrition.md: "Dry or raw to cooked weight for grains, pasta, legumes and vegetables: Bognar

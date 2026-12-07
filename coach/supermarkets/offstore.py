@@ -1,0 +1,130 @@
+"""Open Food Facts rows for one chain: products tagged with its store or its own food brands.
+
+Checked live on 2026-12-07: API v2 search filters by `stores_tags`, `brands_tags` and
+`countries_tags` and gives at most 100 products a page; OFF allows 10 searches and 15 product
+reads a minute per IP. Each product goes through `off._product`, so its checks (values above
+100 g or 900 kcal per 100 g are missing, the label basis wins) are the same as for
+`coach products add`. Everything OFF returns is unverified, crowd-sourced data.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import re
+import urllib.parse
+from datetime import date
+
+from coach import off
+from coach.catalogue import SOURCE
+from coach.supermarkets import Cached
+from coach.supermarkets.web import SourceError
+from coach.text import fold
+
+SEARCH_URL = "https://world.openfoodfacts.org/api/v2/search"
+# convention: OFF's own page limit.
+PAGE_SIZE = 100
+# convention: seconds between OFF searches and between product reads: OFF's 10 searches and 15
+# reads a minute, with a margin (503s were seen at 7 s spacing on 2026-12-07; then we wait and
+# retry, web.RETRY_WAITS_S).
+SEARCH_INTERVAL_S = 7
+READ_INTERVAL_S = 4.5
+COUNTRY = "en:spain"  # the chains' country (regions/es); the only region with chain sources
+FIELDS = (
+    "code",
+    "product_name",
+    "product_name_es",
+    "brands",
+    "product_quantity",
+    "product_quantity_unit",
+    "nutrition_data_per",
+    "categories_tags",
+    "allergens_tags",
+    "nutriments",
+)
+
+
+def _tag(text: str) -> str:
+    """OFF's tag form of a brand ("Golden Sun" -> golden-sun)."""
+    return re.sub(r"[^a-z0-9]+", "-", fold(text)).strip("-")
+
+
+def to_cached(raw: dict, chain: str, today: date) -> Cached | None:
+    """A Cached row from one OFF product; None without a name or a valid barcode."""
+    product = off._product(raw)
+    if not product["name"] or not off.BARCODE.fullmatch(product["barcode"]):
+        return None
+    categories = [c for c in raw.get("categories_tags") or [] if isinstance(c, str)]
+    category = off._text(categories[-1].split(":", 1)[-1].replace("-", " ")) if categories else ""
+    unit = {"100 g": "g", "100 ml": "ml"}.get(product["per"] or "", "")
+    return Cached(
+        key=f"off:{product['barcode']}",
+        chain=chain,
+        product_name=product["name"],
+        brand=product["brand"] or "",
+        category=category or "",
+        food="yes",
+        ean=product["barcode"],
+        pack_size=product["pack_size"],
+        pack_unit=unit if product["pack_size"] else "",
+        per=product["per"] or "",
+        **product["values"],
+        allergens=tuple(product["allergens"]),
+        source=SOURCE,
+        nutrition_source=SOURCE if product["per"] else "",
+        url=product["url"],
+        checked_on=today,
+    )
+
+
+def _json(body: bytes | None, url: str) -> dict:
+    try:
+        answer = json.loads(body or b"{}")
+    except ValueError:
+        raise SourceError(f"Open Food Facts answered something that is not JSON: {url}") from None
+    if not isinstance(answer, dict):
+        raise SourceError(f"Open Food Facts answered an unexpected shape: {url}")
+    return answer
+
+
+def pull(client, chain: str, store: str, brands: list[str], today: date) -> list[Cached]:
+    """Every product OFF tags with the store, then with each own brand; one row per EAN."""
+    rows: dict[str, Cached] = {}
+    for field, value in [("stores_tags", store), *(("brands_tags", _tag(b)) for b in brands)]:
+        page = 1
+        while True:
+            query = urllib.parse.urlencode(
+                {
+                    field: value,
+                    "countries_tags": COUNTRY,
+                    "page_size": PAGE_SIZE,
+                    "page": page,
+                    "sort_by": "code",
+                    "fields": ",".join(FIELDS),
+                }
+            )
+            url = f"{SEARCH_URL}?{query}"
+            answer = _json(client.get(url, wait=SEARCH_INTERVAL_S, off=True), url)
+            hits = [h for h in answer.get("products") or [] if isinstance(h, dict)]
+            for hit in hits:
+                row = to_cached(hit, chain, today)
+                if row is not None:
+                    rows.setdefault(row.ean, row)
+            count = answer.get("count")
+            pages = math.ceil(count / PAGE_SIZE) if isinstance(count, int) else page
+            if not hits or page >= pages:
+                break
+            page += 1
+    return list(rows.values())
+
+
+def read(client, chain: str, ean: str, today: date) -> Cached | None:
+    """One product by EAN (API v3, no `fields`: see off.product), or None when OFF lacks it."""
+    if not off.BARCODE.fullmatch(ean):
+        return None
+    url = off.PRODUCT_URL.format(barcode=ean)
+    answer = _json(client.get(url, wait=READ_INTERVAL_S, off=True), url)
+    product = answer.get("product")
+    if answer.get("status") == "failure" or not isinstance(product, dict):
+        return None
+    return to_cached(product | {"code": answer.get("code", ean)}, chain, today)
