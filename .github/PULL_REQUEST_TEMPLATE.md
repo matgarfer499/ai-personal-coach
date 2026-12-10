@@ -10,6 +10,6 @@
 - [ ] `uv run python scripts/check_knowledge.py` (if `knowledge/` changed: also `build_knowledge_index.py`)
 - [ ] `docs/safety.md` updated, if a safety rule or flag changed
 
-**Risk** (Low, or which paths of `.github/risk-paths` it touches)
+**Risk** (Low, or what could break)
 
 **How to revert**
