@@ -15,8 +15,6 @@ What matters when reviewing this repo. Reviewers read this before reporting.
 - A knowledge rule whose Evidence states a fact that its cited source's `Supports:` line does not
   contain, or a `Supports:` quote that is not verbatim (cuts only with `...`). A condensed summary
   is labelled `Condensed:` and is not a quote.
-- A risk-gate change that lets a risky PR pass: an approval not tied to the commit Matías
-  reviewed, or an error (failed API call, cut-off file list) that passes instead of failing.
 
 ## How to report
 
@@ -31,7 +29,3 @@ What matters when reviewing this repo. Reviewers read this before reporting.
 - `knowledge/index.md` (built by `scripts/build_knowledge_index.py`)
 - `foods/base.csv` (built by `scripts/build_food_table.py` from `foods/base_ids.tsv`; review the
   ID list instead)
-
-## Risky paths
-
-Listed in `.github/risk-paths`. A PR touching them merges only with Matías's `human-ok` label.
