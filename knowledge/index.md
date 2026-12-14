@@ -397,111 +397,120 @@ Evidence checked on 2026-10-24, 140 rules.
 
 ## strength-hypertrophy.md
 
-Evidence checked on 2026-10-24, 104 rules.
+Evidence checked on 2026-10-24, 113 rules.
 
 | Line | Section | Rule | Grade | Sources |
 |---|---|---|---|---|
-| 38 | Baseline and general approach | Public-health minimum | strong | S016 |
-| 46 | Baseline and general approach | Keep it simple and individualised | strong | S001 |
-| 56 | Training volume | Weekly sets per muscle (dose-response) | strong | S001, S002, S003 |
-| 64 | Training volume | Multiple sets versus one set | strong | S001, S004, S005 |
-| 72 | Training volume | Diminishing returns, especially for strength | moderate | S001, S003, S006 |
-| 80 | Training volume | Volume for strength goals | moderate | S001, S008 |
-| 88 | Training volume | Trained lifters: 12-20 weekly sets | emerging | S007 |
-| 96 | Training volume | Minimum effective dose | moderate | S001, S006, S009, S016, S061 |
-| 104 | Training volume | Time-efficient floor | emerging | S010 |
-| 112 | Training volume | Do not sell set caps as fact | emerging | S001, S003, S020 |
-| 120 | Training volume | Individual response to volume | emerging | S019 |
-| 130 | Counting sets | Default counting rule: direct 1, indirect 0.5 | moderate | S003, S072 |
-| 138 | Counting sets | Guidelines are silent on counting | strong | S001 |
-| 146 | Counting sets | Earlier 1:1 advice versus the newer 0.5 rule | moderate | S003, S073 |
-| 154 | Counting sets | Pressing: chest 1, triceps and front delts 0.5 | emerging | S073, S074, S075 |
-| 162 | Counting sets | Compounds miss the triceps long head and rectus femoris | emerging | S076, S077, S078 |
-| 170 | Counting sets | Squats, leg press and hip thrusts barely train the hamstrings | moderate | S077, S078, S079 |
-| 178 | Counting sets | Rows and pulldowns for the biceps | emerging | S080, S081 |
-| 186 | Counting sets | Isolation work is optional for most clients | moderate | S081, S082, S083, S084, S085, S086, S087, S088 |
-| 194 | Counting sets | Strength is specific to the lift trained | moderate | S072, S079, S080 |
-| 202 | Counting sets | Counting rule outside young men | emerging | S003, S073 |
-| 212 | Frequency and splits | Frequency for hypertrophy | strong | S001, S003, S011 |
-| 220 | Frequency and splits | Frequency for strength | moderate | S001, S003, S012 |
-| 228 | Frequency and splits | Full-body versus split | moderate | S013, S014, S015 |
-| 238 | Load and effort | Load range for hypertrophy | strong | S001, S005, S021, S022, S023 |
-| 246 | Load and effort | Load range for maximal strength | strong | S001, S005, S021, S022 |
-| 254 | Load and effort | Training to failure is not required | strong | S001, S024, S025, S026 |
-| 262 | Load and effort | Target reps in reserve | moderate | S001, S025, S027 |
-| 270 | Load and effort | Costs of failure | emerging | S028, S029, S030 |
-| 278 | Load and effort | Effort limits for older adults and cardiovascular risk | moderate | S001, S024, S110 |
-| 286 | Load and effort | RIR accuracy | moderate | S031, S032 |
-| 294 | Load and effort | Calibrating clients to RIR | emerging | S033, S034, S035 |
-| 302 | Load and effort | Self-selected loads are often too light | emerging | S036 |
-| 310 | Load and effort | Autoregulation | moderate | S001, S060 |
-| 320 | Rest and tempo | Rest intervals for hypertrophy | emerging | S001, S037, S038, S039 |
-| 328 | Rest and tempo | Rest intervals for strength | moderate | S001, S039, S040 |
-| 336 | Rest and tempo | Tempo and time under tension | strong | S001, S041, S042 |
-| 346 | Exercise selection and range of motion | Free weights versus machines | moderate | S001, S048, S049, S050 |
-| 354 | Exercise selection and range of motion | Full range of motion by default | moderate | S001, S051, S052 |
-| 362 | Exercise selection and range of motion | Lengthened partials are an option, not an upgrade | moderate | S053, S054, S055, S056, S057, S058 |
-| 370 | Exercise selection and range of motion | Exercise variation | emerging | S001, S059 |
-| 380 | Progression and periodisation | Starting point for novices | moderate | S001, S039 |
-| 388 | Progression and periodisation | Double progression | moderate | S001, S039, S043 |
-| 396 | Progression and periodisation | When progress stalls | moderate | S001, S132, S133 |
-| 404 | Progression and periodisation | Periodisation for hypertrophy | strong | S001, S044, S045 |
-| 412 | Progression and periodisation | Periodisation for maximal strength | moderate | S001, S044, S046, S047 |
-| 420 | Progression and periodisation | Deloads | emerging | S134, S135, S136, S137 |
-| 430 | Expected progress | Early timeline: neural then hypertrophic gains | moderate | S039, S122, S123, S124 |
-| 438 | Expected progress | Realistic rate of muscle growth | emerging | S123, S124, S125 |
-| 446 | Expected progress | Novice strength gains and plateau | emerging | S126, S127 |
-| 454 | Expected progress | Trained lifters progress more slowly | moderate | S001, S039, S128 |
-| 462 | Expected progress | Large individual variability | moderate | S127, S129, S130 |
-| 472 | Breaks, maintenance and returning | Maintenance dose during busy periods | emerging | S062, S063 |
-| 480 | Breaks, maintenance and returning | Short breaks cost little | emerging | S125, S134, S138 |
-| 488 | Breaks, maintenance and returning | Longer detraining | moderate | S064, S065, S066 |
-| 496 | Breaks, maintenance and returning | Returning lifters and "muscle memory" | emerging | S064, S065, S067, S068, S069 |
-| 506 | Combining cardio and lifting | Cardio does not cancel muscle gain | moderate | S001, S089, S090, S091, S092 |
-| 514 | Combining cardio and lifting | Maximal strength with cardio | moderate | S001, S089, S090, S093, S094, S095 |
-| 522 | Combining cardio and lifting | Explosive strength is the most vulnerable outcome | moderate | S089, S090, S092, S096 |
-| 530 | Combining cardio and lifting | Lift first in combined sessions | moderate | S001, S090, S097, S098, S099 |
-| 538 | Combining cardio and lifting | Spacing cardio and lifting | moderate | S089, S094 |
-| 546 | Combining cardio and lifting | Training status and sex as moderators | emerging | S089, S093, S094 |
-| 554 | Combining cardio and lifting | Cardio modality | emerging | S089, S092, S095, S100, S789, S784 |
-| 562 | Combining cardio and lifting | How much cardio is compatible | emerging | S089, S092, S094 |
-| 570 | Combining cardio and lifting | HIIT and sprint intervals with lifting | moderate | S091, S095, S096, S101, S641 |
-| 578 | Combining cardio and lifting | Fibre-level hypertrophy | emerging | S091, S100 |
-| 586 | Combining cardio and lifting | Concurrent training after 50 | moderate | S089, S099, S102 |
-| 594 | Combining cardio and lifting | Cardio right before lifting | moderate | S090, S100, S103 |
-| 604 | Power and plyometrics | Plyometric dose | moderate | S830, S831 |
-| 612 | Power and plyometrics | Plyometrics alone and combined with lifting | emerging | S832, S833, S834, S835, S836, S837, S838 |
-| 620 | Power and plyometrics | Loads for power and jumping | moderate | S839, S840, S841 |
-| 630 | Balance and trunk training | Optional balance training for younger adults: dose | emerging | S842, S396, S843 |
-| 638 | Balance and trunk training | Balance gains are task specific | emerging | S844, S845 |
-| 646 | Balance and trunk training | Trunk (core) training: an add-on for trunk endurance and balance | moderate | S849, S850, S851, S852, S853 |
-| 654 | Balance and trunk training | Compound free-weight lifts load the trunk | emerging | S854, S855, S856 |
-| 664 | Older adults | Core prescription for adults 65+ | strong | S001, S016, S017, S070, S071 |
-| 672 | Older adults | Volume and frequency in older adults | moderate | S016, S017, S018 |
-| 680 | Older adults | Loads for older adults | moderate | S017, S023 |
-| 688 | Older adults | Starting load and ramp-up (ICFSR) | moderate | S110 |
-| 696 | Older adults | Do not keep older clients on light weights forever | moderate | S110, S112 |
-| 704 | Older adults | Expected gains in older adults | moderate | S130, S131 |
-| 712 | Older adults | Power training for function | moderate | S104, S105, S106 |
-| 720 | Older adults | Velocity and specific function tests | emerging | S104, S107 |
-| 728 | Older adults | Fast intent builds power without costing muscle or strength | moderate | S104, S107, S108, S109 |
-| 736 | Older adults | How to prescribe power training | moderate | S104, S110, S111 |
-| 744 | Older adults | Safety of power training | emerging | S104, S105, S110 |
-| 752 | Older adults | Frail older adults | moderate | S110, S113, S114 |
-| 760 | Older adults | Vivifrail stratification | moderate | S110, S115 |
-| 768 | Older adults | Falls prevention needs balance work | strong | S116, S117, S118 |
-| 776 | Older adults | Resistance or power training alone for falls | emerging | S110, S114, S116, S117 |
-| 784 | Older adults | Integrating and progressing balance training | moderate | S110 |
-| 792 | Older adults | Weekly template for older adults | moderate | S110, S117 |
-| 800 | Older adults | Resistance training and bone in men and adults 65+ | moderate | S792, S793, S794 |
-| 808 | Older adults | Low bone mass: heavy loading only when screened and supervised | moderate | S790, S791, S784 |
-| 818 | Sex differences and female physiology | Same relative hypertrophy for women and men | strong | S139, S140, S141, S142 |
-| 826 | Sex differences and female physiology | Absolute gains and expectations | moderate | S139, S141, S142 |
-| 834 | Sex differences and female physiology | Relative strength gains by sex | moderate | S140, S141, S142 |
-| 842 | Sex differences and female physiology | One prescription for both sexes | moderate | S001, S003, S140, S143, S144, S147, S149 |
-| 850 | Sex differences and female physiology | %1RM tables and repeated-set fatigue | emerging | S145, S146, S147, S148 |
-| 858 | Sex differences and female physiology | RIR targets and accuracy in women | emerging | S148, S150, S151 |
-| 866 | Sex differences and female physiology | Menstrual-cycle phase | emerging | S152, S153, S154, S155, S156, S157 |
-| 874 | Sex differences and female physiology | Oral contraceptives | moderate | S155, S158 |
-| 884 | Screening | Preparticipation screening | moderate | S119, S120, S121 |
-| 892 | Screening | Fall-risk screening | strong | S117 |
+| 41 | Baseline and general approach | Public-health minimum | strong | S016 |
+| 49 | Baseline and general approach | Keep it simple and individualised | strong | S001 |
+| 59 | Training volume | Weekly sets per muscle (dose-response) | strong | S001, S002, S003 |
+| 67 | Training volume | Multiple sets versus one set | strong | S001, S004, S005 |
+| 75 | Training volume | Diminishing returns, especially for strength | moderate | S001, S003, S006 |
+| 83 | Training volume | Volume for strength goals | moderate | S001, S008 |
+| 91 | Training volume | Trained lifters: 12-20 weekly sets | emerging | S007 |
+| 99 | Training volume | Minimum effective dose | moderate | S001, S006, S009, S016, S061 |
+| 107 | Training volume | Time-efficient floor | emerging | S010 |
+| 115 | Training volume | Do not sell set caps as fact | emerging | S001, S003, S020 |
+| 123 | Training volume | Individual response to volume | emerging | S019 |
+| 133 | Counting sets | Default counting rule: direct 1, indirect 0.5 | moderate | S003, S072 |
+| 141 | Counting sets | Guidelines are silent on counting | strong | S001 |
+| 149 | Counting sets | Earlier 1:1 advice versus the newer 0.5 rule | moderate | S003, S073 |
+| 157 | Counting sets | Pressing: chest 1, triceps and front delts 0.5 | emerging | S073, S074, S075 |
+| 165 | Counting sets | Compounds miss the triceps long head and rectus femoris | emerging | S076, S077, S078 |
+| 173 | Counting sets | Squats, leg press and hip thrusts barely train the hamstrings | moderate | S077, S078, S079 |
+| 181 | Counting sets | Rows and pulldowns for the biceps | emerging | S080, S081 |
+| 189 | Counting sets | Isolation work is optional for most clients | moderate | S081, S082, S083, S084, S085, S086, S087, S088 |
+| 197 | Counting sets | Strength is specific to the lift trained | moderate | S072, S079, S080 |
+| 205 | Counting sets | Counting rule outside young men | emerging | S003, S073 |
+| 215 | Frequency and splits | Frequency for hypertrophy | strong | S001, S003, S011 |
+| 223 | Frequency and splits | Frequency for strength | moderate | S001, S003, S012 |
+| 231 | Frequency and splits | Full-body versus split | moderate | S013, S014, S015 |
+| 241 | Load and effort | Load range for hypertrophy | strong | S001, S005, S021, S022, S023 |
+| 249 | Load and effort | Load range for maximal strength | strong | S001, S005, S021, S022 |
+| 257 | Load and effort | Training to failure is not required | strong | S001, S024, S025, S026 |
+| 265 | Load and effort | Target reps in reserve | moderate | S001, S025, S027 |
+| 273 | Load and effort | Costs of failure | emerging | S028, S029, S030 |
+| 281 | Load and effort | Effort limits for older adults and cardiovascular risk | moderate | S001, S024, S110 |
+| 289 | Load and effort | RIR accuracy | moderate | S031, S032 |
+| 297 | Load and effort | Calibrating clients to RIR | emerging | S033, S034, S035 |
+| 305 | Load and effort | Self-selected loads are often too light | emerging | S036 |
+| 313 | Load and effort | Autoregulation | moderate | S001, S060 |
+| 323 | Rest and tempo | Rest intervals for hypertrophy | emerging | S001, S037, S038, S039 |
+| 331 | Rest and tempo | Rest intervals for strength | moderate | S001, S039, S040 |
+| 339 | Rest and tempo | Tempo and time under tension | strong | S001, S041, S042 |
+| 349 | Exercise selection and range of motion | Free weights versus machines | moderate | S001, S048, S049, S050 |
+| 357 | Exercise selection and range of motion | Full range of motion by default | moderate | S001, S051, S052 |
+| 365 | Exercise selection and range of motion | Lengthened partials are an option, not an upgrade | moderate | S053, S054, S055, S056, S057, S058 |
+| 373 | Exercise selection and range of motion | Exercise variation | emerging | S001, S059 |
+| 383 | Progression and periodisation | Starting point for novices | moderate | S001, S039 |
+| 391 | Progression and periodisation | Double progression | moderate | S001, S039, S043 |
+| 399 | Progression and periodisation | When progress stalls | moderate | S001, S132, S133 |
+| 407 | Progression and periodisation | Periodisation for hypertrophy | strong | S001, S044, S045 |
+| 415 | Progression and periodisation | Periodisation for maximal strength | moderate | S001, S044, S046, S047 |
+| 423 | Progression and periodisation | Deloads | emerging | S134, S135, S136, S137 |
+| 433 | Expected progress | Early timeline: neural then hypertrophic gains | moderate | S039, S122, S123, S124 |
+| 441 | Expected progress | Realistic rate of muscle growth | emerging | S123, S124, S125 |
+| 449 | Expected progress | Novice strength gains and plateau | emerging | S126, S127 |
+| 457 | Expected progress | Trained lifters progress more slowly | moderate | S001, S039, S128 |
+| 465 | Expected progress | Large individual variability | moderate | S127, S129, S130 |
+| 475 | Breaks, maintenance and returning | Maintenance dose during busy periods | emerging | S062, S063 |
+| 483 | Breaks, maintenance and returning | Short breaks cost little | emerging | S125, S134, S138 |
+| 491 | Breaks, maintenance and returning | Longer detraining | moderate | S064, S065, S066 |
+| 499 | Breaks, maintenance and returning | Returning lifters and "muscle memory" | emerging | S064, S065, S067, S068, S069 |
+| 509 | Combining cardio and lifting | Cardio does not cancel muscle gain | moderate | S001, S089, S090, S091, S092 |
+| 517 | Combining cardio and lifting | Maximal strength with cardio | moderate | S001, S089, S090, S093, S094, S095 |
+| 525 | Combining cardio and lifting | Explosive strength is the most vulnerable outcome | moderate | S089, S090, S092, S096 |
+| 533 | Combining cardio and lifting | Lift first in combined sessions | moderate | S001, S090, S097, S098, S099 |
+| 541 | Combining cardio and lifting | Spacing cardio and lifting | moderate | S089, S094 |
+| 549 | Combining cardio and lifting | Training status and sex as moderators | emerging | S089, S093, S094 |
+| 557 | Combining cardio and lifting | Cardio modality | emerging | S089, S092, S095, S100, S789, S784 |
+| 565 | Combining cardio and lifting | How much cardio is compatible | emerging | S089, S092, S094 |
+| 573 | Combining cardio and lifting | HIIT and sprint intervals with lifting | moderate | S091, S095, S096, S101, S641 |
+| 581 | Combining cardio and lifting | Fibre-level hypertrophy | emerging | S091, S100 |
+| 589 | Combining cardio and lifting | Concurrent training after 50 | moderate | S089, S099, S102 |
+| 597 | Combining cardio and lifting | Cardio right before lifting | moderate | S090, S100, S103 |
+| 607 | Power and plyometrics | Plyometric dose | moderate | S830, S831 |
+| 615 | Power and plyometrics | Plyometrics alone and combined with lifting | emerging | S832, S833, S834, S835, S836, S837, S838 |
+| 623 | Power and plyometrics | Loads for power and jumping | moderate | S839, S840, S841 |
+| 633 | Balance and trunk training | Optional balance training for younger adults: dose | emerging | S842, S396, S843 |
+| 641 | Balance and trunk training | Balance gains are task specific | emerging | S844, S845 |
+| 649 | Balance and trunk training | Trunk (core) training: an add-on for trunk endurance and balance | moderate | S849, S850, S851, S852, S853 |
+| 657 | Balance and trunk training | Compound free-weight lifts load the trunk | emerging | S854, S855, S856 |
+| 667 | Neck and forearm training | Neck: compound lifts do not train it | emerging | S903, S904, S905 |
+| 675 | Neck and forearm training | Neck: weekly dose for strength | moderate | S906, S907, S908, S905, S909 |
+| 683 | Neck and forearm training | Neck: start unloaded and progress gradually | emerging | S905, S903 |
+| 691 | Neck and forearm training | Neck: safety and red flags | emerging | S905, S910, S911, S912, S913 |
+| 699 | Neck and forearm training | Neck training is not concussion protection | emerging | S906, S914, S915 |
+| 707 | Neck and forearm training | Forearms and grip: compounds give small gains | emerging | S916, S917, S419 |
+| 715 | Neck and forearm training | Forearm and grip training dose | emerging | S916, S918, S919, S920 |
+| 723 | Neck and forearm training | Lifting straps | emerging | S921, S922, S923 |
+| 731 | Neck and forearm training | Elbow overuse with forearm work | emerging | S924 |
+| 741 | Older adults | Core prescription for adults 65+ | strong | S001, S016, S017, S070, S071 |
+| 749 | Older adults | Volume and frequency in older adults | moderate | S016, S017, S018 |
+| 757 | Older adults | Loads for older adults | moderate | S017, S023 |
+| 765 | Older adults | Starting load and ramp-up (ICFSR) | moderate | S110 |
+| 773 | Older adults | Do not keep older clients on light weights forever | moderate | S110, S112 |
+| 781 | Older adults | Expected gains in older adults | moderate | S130, S131 |
+| 789 | Older adults | Power training for function | moderate | S104, S105, S106 |
+| 797 | Older adults | Velocity and specific function tests | emerging | S104, S107 |
+| 805 | Older adults | Fast intent builds power without costing muscle or strength | moderate | S104, S107, S108, S109 |
+| 813 | Older adults | How to prescribe power training | moderate | S104, S110, S111 |
+| 821 | Older adults | Safety of power training | emerging | S104, S105, S110 |
+| 829 | Older adults | Frail older adults | moderate | S110, S113, S114 |
+| 837 | Older adults | Vivifrail stratification | moderate | S110, S115 |
+| 845 | Older adults | Falls prevention needs balance work | strong | S116, S117, S118 |
+| 853 | Older adults | Resistance or power training alone for falls | emerging | S110, S114, S116, S117 |
+| 861 | Older adults | Integrating and progressing balance training | moderate | S110 |
+| 869 | Older adults | Weekly template for older adults | moderate | S110, S117 |
+| 877 | Older adults | Resistance training and bone in men and adults 65+ | moderate | S792, S793, S794 |
+| 885 | Older adults | Low bone mass: heavy loading only when screened and supervised | moderate | S790, S791, S784 |
+| 895 | Sex differences and female physiology | Same relative hypertrophy for women and men | strong | S139, S140, S141, S142 |
+| 903 | Sex differences and female physiology | Absolute gains and expectations | moderate | S139, S141, S142 |
+| 911 | Sex differences and female physiology | Relative strength gains by sex | moderate | S140, S141, S142 |
+| 919 | Sex differences and female physiology | One prescription for both sexes | moderate | S001, S003, S140, S143, S144, S147, S149 |
+| 927 | Sex differences and female physiology | %1RM tables and repeated-set fatigue | emerging | S145, S146, S147, S148 |
+| 935 | Sex differences and female physiology | RIR targets and accuracy in women | emerging | S148, S150, S151 |
+| 943 | Sex differences and female physiology | Menstrual-cycle phase | emerging | S152, S153, S154, S155, S156, S157 |
+| 951 | Sex differences and female physiology | Oral contraceptives | moderate | S155, S158 |
+| 961 | Screening | Preparticipation screening | moderate | S119, S120, S121 |
+| 969 | Screening | Fall-risk screening | strong | S117 |

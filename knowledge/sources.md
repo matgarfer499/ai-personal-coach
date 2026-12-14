@@ -8,16 +8,16 @@ Fields: type, DOI, canonical URL, opened URL, which files cite it, and what in t
 
 | Type | Count |
 |---|---|
-| Meta-analysis | 304 |
-| Other | 118 |
-| RCT | 97 |
+| Meta-analysis | 309 |
+| Other | 128 |
+| RCT | 101 |
 | Cohort | 91 |
-| Systematic review | 100 |
+| Systematic review | 101 |
 | Guideline | 83 |
-| Narrative review | 51 |
+| Narrative review | 53 |
 | Position stand | 39 |
 | Umbrella review | 15 |
-| **Total** | **898** |
+| **Total** | **920** |
 
 ## List
 
@@ -2912,7 +2912,7 @@ Supports: n=122,007, mean age 53.4; low vs elite HR 5.04; below vs above average
 
 ### S419
 García-Hermoso A et al., 2018, Muscular strength as a predictor of all-cause mortality in an apparently healthy population: a systematic review and meta-analysis of data from approximately 2 million men and women, Arch Phys Med Rehabil 99(10):2100-2113  
-Type: Meta-analysis · DOI: [10.1016/j.apmr.2018.01.008](https://doi.org/10.1016/j.apmr.2018.01.008) · Files: cardio-health  
+Type: Meta-analysis · DOI: [10.1016/j.apmr.2018.01.008](https://doi.org/10.1016/j.apmr.2018.01.008) · Files: cardio-health, strength-hypertrophy  
 URL: <https://pubmed.ncbi.nlm.nih.gov/29425700/>  
 Opened: <https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=29425700&rettype=abstract&retmode=text>  
 Supports: 38 studies, 1,907,580 participants; handgrip HR 0.69 (women 0.60, men 0.69); knee extension HR 0.86
@@ -6273,3 +6273,157 @@ Type: Systematic review · DOI: [10.1016/j.ptsp.2022.07.006](https://doi.org/10.
 URL: <https://doi.org/10.1016/j.ptsp.2022.07.006>  
 Opened: <https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=36731908,35921783&rettype=abstract&retmode=text>  
 Supports: 'One-third of the studies presented only one item of the RPC, and 48 of the 64 articles discussed less than three items. ... There is a serious lack of information concerning RTR program following ACLR in the literature and further studies are needed to establish a program based on the best evidence.' Added by research 2026-11-08 (beta3).
+
+### S903
+Conley MS, Stone MH, Nimmons M, Dudley GA. 1997. Specificity of resistance training responses in neck muscle size and strength. Eur J Appl Physiol Occup Physiol 75(5):443-448  
+Type: Other · DOI: [10.1007/s004210050186](https://doi.org/10.1007/s004210050186) · Files: strength-hypertrophy  
+URL: <https://pubmed.ncbi.nlm.nih.gov/9189733/>  
+Opened: <https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=9189733&rettype=abstract&retmode=text>  
+Supports: 'The 3 x 10 RM for the head extension exercise increased for RESX after training [from 17.9 (1.0) to 23.9 (1.4) kg, P < 0.05] but not for RES [from 17.6 (1.4) to 17.7 (1.9) kg] ... RESX showed an increase in total neck muscle CSA after training [from 19.5 (3.0) to 22.0 (3.6) cm2, P < 0.05], but RES and CON did not [from 19.6 (2.9) to 19.7 (2.9) cm2 ...]' Quadriceps CSA in RES and RESX 'increased by 7 (1)%'. Added by research 2026-12-14.
+
+### S904
+Conley MS, Stone MH, Nimmons M, Dudley GA. 1997. Resistance training and human cervical muscle recruitment plasticity. J Appl Physiol 83(6):2105-2111  
+Type: Other · DOI: [10.1152/jappl.1997.83.6.2105](https://doi.org/10.1152/jappl.1997.83.6.2105) · Files: strength-hypertrophy  
+URL: <https://pubmed.ncbi.nlm.nih.gov/9390988/>  
+Opened: <https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=9390988&rettype=abstract&retmode=text>  
+Supports: 'ResX was the only group that showed a training effect. ... These results also suggest that neuromuscular adaptations to training require a specific cervical exercise.' Added by research 2026-12-14.
+
+### S905
+Fownes-Walpole M, Heyward O, Till K, et al., Jones B. 2025. Combining evidence and practice to optimise neck training aimed at reducing head acceleration events in sport: a systematic review and Delphi-consensus study. Br J Sports Med 59(15):1027-1042  
+Type: Systematic review · DOI: [10.1136/bjsports-2024-108847](https://doi.org/10.1136/bjsports-2024-108847) · Files: strength-hypertrophy  
+URL: <https://pubmed.ncbi.nlm.nih.gov/40345809/>  
+Opened: <https://eprints.leedsbeckett.ac.uk/id/eprint/12119/1/CombiningEvidenceAndPracticeToOptimiseNeckTrainingAimedAtReducingHeadAccelerationEventsInSportASystematicReviewAndDelphiconsensusStudyAM-FOWNES-WALPOLE.pdf> (author accepted manuscript)  
+Supports: CSA up 'in one study, with no intervention effects ... on neck size ... in four'; 'lasted ≥8 weeks (n=10, 63%) ... three lasted <8 weeks'; GRADE 'Neck Strength 20 609 ... None Very Low'; 'Consensus was defined as 70% expert agreement'; 'begin with unloaded exercises and a lower exercise volume'; 'isometric to dynamic exercises, bodyweight to resisted'; 'lower (eg, 30% max, RPE 5) and higher (eg, 80% max, RPE 8+) efforts'; '2-3 times a week'. Added by research 2026-12-14.
+
+### S906
+Ivanic B, Cronström A, Johansson K, Ageberg E. 2024. Efficacy of exercise interventions on prevention of sport-related concussion and related outcomes: a systematic review and meta-analysis. Br J Sports Med 58(23):1441-1451  
+Type: Meta-analysis · DOI: [10.1136/bjsports-2024-108260](https://doi.org/10.1136/bjsports-2024-108260) · Files: strength-hypertrophy  
+URL: <https://pubmed.ncbi.nlm.nih.gov/39242177/>  
+Opened: <https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=11672061&retmode=xml>  
+Supports: 'resistance training (RT) on isometric neck strength (SMD 0.85; 95% CI 0.57 to 1.13; high-quality evidence).' Full text: dynamic 'SMD 0.86; 95% CI 0.46 to 1.26', multimodal 'SMD 1.13', static 'SMD 0.74; 95% CI 0.32 to 1.16'; 'median duration ... 8 weeks (range 4-42 weeks) ... 3 (range 1-5 sessions)'; 'slope 0.26; 95% CI -0.02 to 0.55'. 'risk ratio 0.69; 95% CI 0.39 to 1.23 ... No studies assessed the impact of RT on SRC incidence.' Added by research 2026-12-14.
+
+### S907
+Pollock ML, Graves JE, Bamman MM, et al. 1993. Frequency and volume of resistance training: effect on cervical extension strength. Arch Phys Med Rehabil 74(10):1080-1086  
+Type: RCT · DOI: [10.1016/0003-9993(93)90065-i](https://doi.org/10.1016/0003-9993(93)90065-i) · Files: strength-hypertrophy  
+URL: <https://pubmed.ncbi.nlm.nih.gov/8215860/>  
+Opened: <https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=8215860&rettype=abstract&retmode=text>  
+Supports: 'Fifty men (age, 26 +/- 9 years ...) and 28 women (age, 30 +/- 9 years ...) ... Each training group exercised for 12 weeks ... All training groups improved CERV EXT strength ... A greater increase in strength was found when the groups that trained two times a week were compared to those that trained once per week.' Added by research 2026-12-14.
+
+### S908
+Leggett SH, Graves JE, Pollock ML, et al. 1991. Quantitative assessment and training of isometric cervical extension strength. Am J Sports Med 19(6):653-659  
+Type: Other · DOI: [10.1177/036354659101900618](https://doi.org/10.1177/036354659101900618) · Files: strength-hypertrophy  
+URL: <https://pubmed.ncbi.nlm.nih.gov/1781507/>  
+Opened: <https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=1781507&rettype=abstract&retmode=text>  
+Supports: '14 subjects (age, 25 +/- 3 years) trained the cervical extensor muscles for 10 weeks while 10 subjects (age, 23 +/- 3 years) served as controls. Training included 8 to 12 cervical extensions to volitional fatigue, 1 day per week. The training group improved isometric cervical extension strength at six of eight angles'. Added by research 2026-12-14.
+
+### S909
+Burnett AF, Naumann FL, Price RS, Sanders RH. 2005. A comparison of training methods to increase neck muscle strength. Work 25(3):205-210  
+Type: Other · DOI: none · Files: strength-hypertrophy  
+URL: <https://pubmed.ncbi.nlm.nih.gov/16179769/>  
+Opened: <https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=16179769&rettype=abstract&retmode=text>  
+Supports: '32 age-height-weight matched participants ... Ten weeks of training ... The MCU group displayed the greatest increase in isometric strength (flexion 64.4%, extension 62.9% ...) and differences were only statistically significant (p<0.05) when compared to the CTRL group. Increases in neck strength for the THER group were lower ... (flexion 42.0%, extension 29.9% ...)'. Added by research 2026-12-14.
+
+### S910
+Barrett MD, McLoughlin TF, Gallagher KR, et al. 2015. Effectiveness of a tailored neck training program on neck strength, movement, and fatigue in under-19 male rugby players: a randomized controlled pilot study. Open Access J Sports Med 6:137-147  
+Type: RCT · DOI: [10.2147/OAJSM.S74622](https://doi.org/10.2147/OAJSM.S74622) · Files: strength-hypertrophy  
+URL: <https://pubmed.ncbi.nlm.nih.gov/25999771/>  
+Opened: <https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=25999771&rettype=abstract&retmode=text>  
+Supports: 'A reduction in range of movement was also demonstrated in the test group. ... No previously undiagnosed neck conditions were detected, and there were no adverse events reported.' Added by research 2026-12-14.
+
+### S911
+Cagnie B, Castien R, Scholten-Peeters GGM. 2023. Translating the new International IFOMPT Cervical Framework into a framework flowchart for clinical practice and education. J Back Musculoskelet Rehabil 36(2):331-336  
+Type: Other · DOI: [10.3233/BMR-220155](https://doi.org/10.3233/BMR-220155) · Files: strength-hypertrophy  
+URL: <https://pubmed.ncbi.nlm.nih.gov/36404531/>  
+Opened: <https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10041416/fullTextXML>  
+Supports: 'the sudden onset, high initial pain intensity (headache and neck pain), the restricted cervical rotation movement, nausea, ipsilateral headache, smoking history, hypertension, comorbid diabetes mellitus are signs and symptoms of the patient's history that can be linked to potential vascular pathologies' 'Identification of clear signs and symptoms warrants a medical referral for further investigation.' Added by research 2026-12-14.
+
+### S912
+Jacobs W, Wright DS, Pohlman K, et al. 2026. Risk factors for cervical artery dissection: a systematic review with meta-analysis. Stroke Vasc Neurol 11(3):275-285  
+Type: Meta-analysis · DOI: [10.1136/svn-2025-004186](https://doi.org/10.1136/svn-2025-004186) · Files: strength-hypertrophy  
+URL: <https://pubmed.ncbi.nlm.nih.gov/40866078/>  
+Opened: <https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=13359515&retmode=xml>  
+Supports: 'migraine, ... and connective tissue disorders; (2) external factors: recent infection, ... (3) minor trauma; (4) cardiovascular factors: hypertension ... The certainty of the evidence was moderate for migraine and MTHFR TT, low for minor trauma and very low certainty for all others.' Full text: definitions of trauma ranged 'from heavy lifting to extensive bruising'. Added by research 2026-12-14.
+
+### S913
+de Best RF, Coppieters MW, van Trijffel E, et al. 2023. Risk assessment of vascular complications following manual therapy and exercise for the cervical region: diagnostic accuracy of the International Federation of Orthopaedic Manipulative Physical Therapists framework (The Go4Safe project). J Physiother 69(4):260-266  
+Type: Other · DOI: [10.1016/j.jphys.2023.08.008](https://doi.org/10.1016/j.jphys.2023.08.008) · Files: strength-hypertrophy  
+URL: <https://pubmed.ncbi.nlm.nih.gov/37690959/>  
+Opened: <https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=37690959&rettype=abstract&retmode=text>  
+Supports: 'The sensitivity of the IFOMPT framework was low (0.50, 95% CI 0.39 to 0.61) and its specificity was moderate (0.63, 95% CI 0.51 to 0.75).' Added by research 2026-12-14.
+
+### S914
+Alvacite Cardenas D, Preston N. 2025. Does strengthening the cervical spine musculature enhance neck strength and reduce sports-related concussions in rugby and football players? A systematic literature review. J Bodyw Mov Ther 45:332-358  
+Type: Meta-analysis · DOI: [10.1016/j.jbmt.2025.08.023](https://doi.org/10.1016/j.jbmt.2025.08.023) · Files: strength-hypertrophy  
+URL: <https://pubmed.ncbi.nlm.nih.gov/41316595/>  
+Opened: <https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=41316595&rettype=abstract&retmode=text>  
+Supports: 'Two studies answered the primary objective that strengthening the cervical spine musculature reduces the incidence of sports-related concussions in male rugby players by 45 %, with a risk ratio of 0.55 (95 % CI 0.33 to 0.92, P < 0.05). However, no studies provided evidence that strengthening the musculature of the cervical spine reduces sports-related concussions in football (soccer) or female rugby players.' Added by research 2026-12-14.
+
+### S915
+Garrett JM, Mastrorocco M, Peek K, van den Hoek DJ, McGuckian TB. 2023. The Relationship Between Neck Strength and Sports-Related Concussion in Team Sports: A Systematic Review With Meta-analysis. J Orthop Sports Phys Ther 53(10):585-593  
+Type: Meta-analysis · DOI: [10.2519/jospt.2023.11727](https://doi.org/10.2519/jospt.2023.11727) · Files: strength-hypertrophy  
+URL: <https://pubmed.ncbi.nlm.nih.gov/37428807/>  
+Opened: <https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=37428807&rettype=abstract&retmode=text>  
+Supports: 'Pooled results from 4 studies indicated small (r = 0.08-0.14) nonsignificant effects with substantial heterogeneity (I2>90%). ... There was very low-certainty evidence suggesting a small, nonsignificant relationship between greater neck strength and a lower risk of sustaining a SRC.' Added by research 2026-12-14.
+
+### S916
+Sepehri Rahnama H, Ganji S, Vadasz K, Prokai J. 2025. Comparative Effects of Core Versus Forearm Training on Pull-Up Repetition Performance in Physically Inactive Males. Sports (Basel) 13(12):433  
+Type: RCT · DOI: [10.3390/sports13120433](https://doi.org/10.3390/sports13120433) · Files: strength-hypertrophy  
+URL: <https://pubmed.ncbi.nlm.nih.gov/41441417/>  
+Opened: <https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=12736907&retmode=xml>  
+Supports: Full text: 'two training sessions per week (1 h per session)'; '3 sets x 12 repetitions ... to volitional failure'; 'Farmer walk (3 x 30 s)'; R 'from 40.1 +/- 7.23 to 44.9 +/- 7.75 (12.0%, p < 0.001 ...) PIT and PCT showed no significant change ... interaction between group and time (p = 0.004)'; left hand PIT 'from 36.1 +/- 6.9 kg to 37.6 +/- 7.3 kg (4.2% ...)', PFT 'from 37.3 +/- 5.3 kg to 42.5 +/- 6.9 kg (14.0% ...)'; left-hand interaction 'p = 0.062'. Added by research 2026-12-14.
+
+### S917
+Labott BK, Bucht H, Morat M, Morat T, Donath L. 2019. Effects of Exercise Training on Handgrip Strength in Older Adults: A Meta-Analytical Review. Gerontology 65(6):686-698  
+Type: Meta-analysis · DOI: [10.1159/000501203](https://doi.org/10.1159/000501203) · Files: strength-hypertrophy  
+URL: <https://pubmed.ncbi.nlm.nih.gov/31499496/>  
+Opened: <https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=31499496&rettype=abstract&retmode=text>  
+Supports: 'Twenty-four trials (mean PEDro score 5.8 +/- 0.9) with a total of 3,018 participants (mean age 73.3 +/- 6.0 years) were included. Small but significant effects (p < 0.001) on handgrip strength were observed (SMD 0.28, 95% CI 0.13-0.44). ... task-specific training and multimodal training modes seem to provide an appropriate stimulus to also improve handgrip strength.' Added by research 2026-12-14.
+
+### S918
+Barss TS, Klarner T, Pearcey GEP, Sun Y, Zehr EP. 2018. Time course of interlimb strength transfer after unilateral handgrip training. J Appl Physiol 125(5):1594-1608  
+Type: Other · DOI: [10.1152/japplphysiol.00390.2017](https://doi.org/10.1152/japplphysiol.00390.2017) · Files: strength-hypertrophy  
+URL: <https://pubmed.ncbi.nlm.nih.gov/30188797/>  
+Opened: <https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=30188797&rettype=abstract&retmode=text>  
+Supports: 'Traditional training included five sets of five maximal voluntary handgrip contractions 3 times/wk for 6 wk ... Six weeks of traditional training increased handgrip strength in the trained limb after the 9th session'. Added by research 2026-12-14.
+
+### S919
+Boyes NG, Yee P, Lanovaz JL, Farthing JP. 2017. Cross-education after high-frequency versus low-frequency volume-matched handgrip training. Muscle Nerve 56(4):689-695  
+Type: RCT · DOI: [10.1002/mus.25637](https://doi.org/10.1002/mus.25637) · Files: strength-hypertrophy  
+URL: <https://pubmed.ncbi.nlm.nih.gov/28249351/>  
+Opened: <https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=28249351&rettype=abstract&retmode=text>  
+Supports: 'HF (n = 10; 2 x 6 repetitions 10 times per week) or LF (n = 9; 5 x 8 repetitions 3 times per week) training ... after 4 weeks of right-handed isometric handgrip training totaling 120 weekly repetitions. ... Grip strength was greater in both limbs posttraining, pooled across groups (P < 0.001). Trained limb muscle thickness increased in both groups'. Added by research 2026-12-14.
+
+### S920
+Bartolomé I, Siquier-Coll J, Pérez-Quintero M, Robles-Gil MC, Muñoz D, Maynar-Mariño M. 2021. Effect of Handgrip Training in Extreme Heat on the Development of Handgrip Maximal Isometric Strength among Young Males. Int J Environ Res Public Health 18(10):5240  
+Type: Other · DOI: [10.3390/ijerph18105240](https://doi.org/10.3390/ijerph18105240) · Files: strength-hypertrophy  
+URL: <https://pubmed.ncbi.nlm.nih.gov/34069110/>  
+Opened: <https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=34069110&rettype=abstract&retmode=text>  
+Supports: 'Fifty-four untrained male university students ... performed a 3-week isotonic handgrip strength training program twice a week with a training volume of 10 series of 10 repetitions with 45-s rest between series, per session. ... NG participants did not experience any modifications in either hand by the end of the study'. Added by research 2026-12-14.
+
+### S921
+Jukic I, García-Ramos A, Baláš J, Malecek J, Omcirk D, Tufano JJ. 2021. Ergogenic effects of lifting straps on movement velocity, grip strength, perceived exertion and grip security during the deadlift exercise. Physiol Behav 229:113283  
+Type: Other · DOI: [10.1016/j.physbeh.2020.113283](https://doi.org/10.1016/j.physbeh.2020.113283) · Files: strength-hypertrophy  
+URL: <https://pubmed.ncbi.nlm.nih.gov/33306977/>  
+Opened: <https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=33306977&rettype=abstract&retmode=text>  
+Supports: 'Sixteen males (24.4 +/- 2.3 y ...) completed three protocols: 4 sets of 4 repetitions without straps using 80% of their without-straps 1-repetition max ... The magnitude of grip fatigue was lower during DLwn and DLww than DLn. ... Perceived exertion was lower during DLwn than DLnn and DLww.' Added by research 2026-12-14.
+
+### S922
+Valério DF, Berton R, Barbieri JF, Calzavara J, De Moraes AC, Barroso R. 2021. The effects of lifting straps in maximum strength, number of repetitions and muscle activation during lat pull-down. Sports Biomech 20(7):858-865  
+Type: Other · DOI: [10.1080/14763141.2019.1610490](https://doi.org/10.1080/14763141.2019.1610490) · Files: strength-hypertrophy  
+URL: <https://pubmed.ncbi.nlm.nih.gov/31198105/>  
+Opened: <https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=31198105&rettype=abstract&retmode=text>  
+Supports: 'Twelve resistance-trained men ... 3 sets to concentric failure with a load of 70% of one repetition maximum (1RM) ... no difference was observed between WS and WOS conditions (96.5 +/- 12.7 kg and 96.6 +/- 11.9 kg, respectively). There were no differences ... in the number of repetitions per set, total repetitions and latissimus dorsi muscle activation.' Added by research 2026-12-14.
+
+### S923
+Martins R, Rosa M, Padovan R, Sá M, Antunes JP, Afonso J, García-Ramos A. 2026. Are Lifting Straps a Game Changer for Resistance Training or an Overrated Tool? An Exploratory Review of Current Evidence and Future Research Directions. Int J Sports Physiol Perform 21(3):342-349  
+Type: Narrative review · DOI: [10.1123/ijspp.2025-0296](https://doi.org/10.1123/ijspp.2025-0296) · Files: strength-hypertrophy  
+URL: <https://pubmed.ncbi.nlm.nih.gov/41569827/>  
+Opened: <https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=41569827&rettype=abstract&retmode=text>  
+Supports: 'Evidence suggests that LS can enhance maximal strength and grip perception. However, for pulling/back exercises, no consistent effects have been observed. ... Furthermore, no scientific evidence supports the chronic effects of LS usage in training'. Added by research 2026-12-14.
+
+### S924
+Karabinov V, Georgiev GP. 2022. Lateral epicondylitis: New trends and challenges in treatment. World J Orthop 13(4):354-364  
+Type: Narrative review · DOI: [10.5312/wjo.v13.i4.354](https://doi.org/10.5312/wjo.v13.i4.354) · Files: strength-hypertrophy  
+URL: <https://pubmed.ncbi.nlm.nih.gov/35582153/>  
+Opened: <https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=35582153&rettype=abstract&retmode=text>  
+Supports: 'Lateral epicondylitis (LE) is a chronic aseptic inflammatory condition caused by repetitive microtrauma and excessive overload of the extensor carpi radialis brevis muscle. ... It affects approximately 1-3% of the population and is frequently seen in racquet sports and sports associated with functional overload of the elbow, such as tennis, squash, gymnastics, acrobatics, fitness, and weight lifting.' Added by research 2026-12-14.
