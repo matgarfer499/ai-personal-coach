@@ -28,6 +28,9 @@ Each rule carries a grade. **Strong:** consistent findings across several meta-a
 - Older adults: start at 2-3 reps in reserve without failure or breath-holding, progress to 1-2 RIR after about 8 symptom-free weeks, and steer by RIR, not %1RM; ICFSR's 70-80% 1RM is a supervised prescription with a measured 1RM (moderate) [S001], [S110].
 - Older adults: use fast concentric intent on suitable lifts (moderate) [S104], [S107], [S108], [S109].
 - For bone, resistance training gives men and adults 65+ a small hip benefit, not a spine one; heavy loading in low bone mass only after screening and under supervision (moderate) [S792], [S793], [S790].
+- For neck strength, train the neck directly (moderate) [S906], [S907]; compounds do not train it, and the dose is 2-3 days/week (flexion, extension, lateral flexion) for at least 8 weeks (emerging) [S903], [S905].
+- Stop neck training and refer for sudden severe neck pain or headache, especially one-sided, nausea or a sudden loss of neck rotation (emerging) [S905], [S911].
+- For grip or forearm goals, add about 3 sets of 2-4 forearm exercises twice a week; pulls alone give small grip gains (emerging) [S916], [S917].
 - Older adults and anyone with a falls history: balance work, not lifting alone, prevents falls (strong) [S116], [S117], [S118].
 - Expect strength to rise fast in weeks 1-6 and size to need 8-12+ weeks; individual response varies widely (moderate) [S039], [S123], [S127], [S129].
 - Screen before the first session with the ACSM algorithm: any symptom means stop and get medical clearance; known cardiovascular, metabolic or renal disease in an inactive client means clearance before any programme (moderate) [S119].
@@ -658,6 +661,80 @@ Each rule carries a grade. **Strong:** consistent findings across several meta-a
 **Applies to:** Healthy adults in acute EMG studies. There are no training studies.
 **Individual variation / conflicts:** For multifidus, Martuscello found free weights beat ball or device exercises while Oliva-Lozano ranked traditional core exercises highest; these are different comparisons. Transverse abdominis is under-researched and quadratus lumborum was not studied. The rectus abdominis result rests on near-maximal (6RM) squats, so lighter loads may load the trunk less. EMG methods were inconsistent, and activation is a surrogate, not a measure of strength or hypertrophy gains.
 **Sources:** [S854], [S855], [S856]
+
+## Neck and forearm training
+
+### Neck: compound lifts do not train it
+**Rule:** If a client wants a bigger or stronger neck, add a direct neck exercise (loaded neck flexion, extension and lateral flexion with a plate, harness, band or machine, or isometric holds). Do not expect squats, deadlifts, presses or rows to do it, and count them as 0 sets for the neck. Strength gains from direct neck work are reliable (see "Neck: weekly dose for strength"); size gains are possible but less certain. Shrugs were not tested.
+**Evidence:** In Conley 1997 (12 weeks, 3 days/week), a group doing only squat, deadlift, push press, bent row and mid-thigh pull (n=6) did not change its head-extension 3 x 10RM (17.6 to 17.7 kg) or total neck muscle CSA (19.6 to 19.7 cm2), although its quadriceps CSA rose 7%. The group that added 3 sets of 10 head extensions at the 3 x 10RM load (n=8) raised that load from 17.9 to 23.9 kg and neck CSA from 19.5 to 22.0 cm2. A companion MRI paper concluded that neuromuscular adaptations "require a specific cervical exercise". In a 2025 systematic review of sport neck-training studies, one study found a significant increase in neck muscle CSA and four found no effect on neck size.
+**Grade:** emerging
+**Applies to:** Active college students training head extension only (Conley); athletes in the 2025 review. Applying it to recreational lifters is an extrapolation.
+**Individual variation / conflicts:** One small study whose abstract does not state randomisation; hypertrophy results across sport studies are inconsistent (one study versus four).
+**Sources:** [S903], [S904], [S905]
+
+### Neck: weekly dose for strength
+**Rule:** For neck strength, train the neck directly on 2-3 days/week for at least 8 weeks, covering flexion, extension and lateral flexion. Use dynamic work (plate, harness, band or machine) or a mix of dynamic and isometric work by default; isometric holds alone also work, with a smaller average effect. Even 1 set of 8-12 reps to volitional fatigue once a week raised strength, but training twice a week did better than once. A neck machine gave larger average gains than elastic bands in one small trial, but bands still worked and the difference was not significant. Practical inference, not tested here: start with 1-2 sets per direction and set effort with the general rules in "Target reps in reserve".
+**Evidence:** Ivanic 2024 (26 articles): resistance training raised isometric neck strength (SMD 0.85, 95% CI 0.57 to 1.13, high-quality evidence); dynamic programmes SMD 0.86, multimodal 1.13, static 0.74. Across all included interventions (warm-up programmes included), the median duration was 8 weeks (range 4-42) and the median 3 sessions/week (range 1-5); the meta-regression on sessions per week was not significant (slope 0.26, 95% CI -0.02 to 0.55). Pollock 1993 (50 men and 28 women, 12 weeks, cervical extension machine): all training groups improved strength, and twice a week beat once a week. Leggett 1991 (14 trained, 10 controls): 8 to 12 cervical extensions to volitional fatigue, 1 day/week for 10 weeks, improved isometric strength at six of eight angles. In the 2025 review, 10 (63%) of the studies with favourable strength effects lasted 8 weeks or more and three of the four null studies lasted under 8 weeks; its expert panel agreed that neck training should include flexion, extension and lateral flexion and be done 2-3 times a week in development phases. Burnett 2005 (32 participants, 10 weeks): machine training raised isometric flexion 64.4% and extension 62.9%, elastic bands 42.0% and 29.9%.
+**Grade:** moderate
+**Applies to:** Mostly sport populations (Ivanic, the 2025 review); adult volunteers with mean ages of 23 to 30 on a cervical extension machine (Pollock, Leggett). The grade covers the strength effect; the dose details are emerging.
+**Individual variation / conflicts:** Frequency was not significant in Ivanic's meta-regression, while Pollock found twice a week better. Pollock's abstract is truncated, so magnitudes are unknown. In Burnett only the machine group differed significantly from controls. The expert statements target head acceleration in sport, not muscle gain.
+**Sources:** [S906], [S907], [S908], [S905], [S909]
+
+### Neck: start unloaded and progress gradually
+**Rule:** A client new to neck training starts with unloaded or isometric work at low volume and learns the movement first. Then progress over the following weeks: isometric to dynamic, bodyweight to resisted (band, plate, harness), simple to more complex movements, technique before load. Across training phases, use both lighter efforts (about 30% of maximum, RPE 5) and harder ones (about 80% of maximum, RPE 8 or more). Practical inference, not tested: once on loaded work, add load with "Double progression" and use smooth, controlled reps without jerking the head.
+**Evidence:** In the 2025 Delphi consensus (consensus defined as 70% expert agreement), experts agreed that neck training for younger or less experienced athletes should begin with unloaded exercises and a lower exercise volume with a focus on technical mastery before progressing load, that mesocycles should be periodised and progressive (isometric to dynamic, bodyweight to resisted, foundational to complex, technique to loaded), and that training should include both lower (about 30% max, RPE 5) and higher (about 80% max, RPE 8+) efforts depending on the phase.
+**Grade:** emerging
+**Applies to:** Athletes in collision and contact sports; applying it to recreational lifters is an extrapolation.
+**Individual variation / conflicts:** No trial compared starting loads or progression schemes. In Conley 1997, untrained students started at their 3 x 10RM, and the abstract reports no safety data either way.
+**Sources:** [S905], [S903]
+
+### Neck: safety and red flags
+**Rule:** Neck training trials report no adverse effects, but the certainty is very low, so treat loaded neck work as low reported risk, not proven safe. Stop neck training and refer to a doctor promptly for sudden, severe neck pain or headache, especially a one-sided headache, nausea, or a sudden loss of neck rotation, for example after a sudden neck movement or a heavy lift: these can signal a vascular problem in the neck, and clear signs warrant medical referral. Chest, neck, jaw or arm pain with breathlessness, dizziness or palpitations follows "Cardiac warning symptoms: stop and refer" in recovery-habits.md. Practical inference, not tested: clients with current neck pain or arm symptoms, a recent neck injury, a known connective tissue disorder or uncontrolled hypertension clear loaded neck work with a clinician first, and older lifters progress more cautiously.
+**Evidence:** In the 2025 systematic review (GRADE table), 20 neck strength studies with 609 participants reported no adverse effects (very low certainty), and none of the studies reported any adverse effects of the neck training. A pilot RCT in under-19 rugby players reported no adverse events but a reduced range of movement in the training group. The IFOMPT flowchart (Cagnie 2023) lists sudden onset, high initial pain intensity (headache and neck pain), restricted cervical rotation, nausea, ipsilateral headache, smoking, hypertension and diabetes as history signs that can be linked to vascular pathologies of the neck, and says clear signs warrant medical referral. A 2026 meta-analysis of risk factors for cervical artery dissection found moderate-certainty evidence for migraine, low certainty for minor trauma (whose definitions ranged from heavy lifting to extensive bruising) and very low certainty for others including connective tissue disorders, recent infection and hypertension. The 2025 Delphi panel agreed that older athletes need increased caution.
+**Grade:** emerging
+**Applies to:** Training-safety data from athletes, including adolescents; red flags and dissection risk factors from general patient populations.
+**Individual variation / conflicts:** The IFOMPT framework had low sensitivity (0.50) and moderate specificity (0.63) for vascular complications in a diagnostic accuracy study, so a negative screen does not rule them out. The clearance list in the rule is an inference from risk factors, not from neck-training trials.
+**Sources:** [S905], [S910], [S911], [S912], [S913]
+
+### Neck training is not concussion protection
+**Rule:** Neck training reliably builds neck strength. Do not tell a recreational lifter it protects against concussion: the evidence comes from team sports, and it conflicts.
+**Evidence:** Ivanic 2024 found no studies testing resistance training on sport-related concussion incidence, and a non-significant effect of neuromuscular warm-ups (risk ratio 0.69, 95% CI 0.39 to 1.23, low-quality evidence). A 2025 review found that strengthening the cervical muscles reduced concussion incidence in male rugby players (2 studies, risk ratio 0.55, 95% CI 0.33 to 0.92) but no evidence for football (soccer) or female rugby. Garrett 2023 pooled 4 studies and found a small, non-significant relationship between neck strength and concussion (r = 0.08-0.14), very low certainty.
+**Grade:** emerging
+**Applies to:** Team-sport athletes; not tested in lifters.
+**Individual variation / conflicts:** The reviews disagree, and the positive result rests on two rugby studies.
+**Sources:** [S906], [S914], [S915]
+
+### Forearms and grip: compounds give small gains
+**Rule:** Pulling work (pull-ups, rows) raises grip strength a little. Add direct forearm work when grip strength, grip endurance or forearm size is a goal, or when grip limits pulling. Grip strength is also a health marker (see "Muscle strength and strength training" in cardio-health.md), but that link is observational: no trial shows that training grip itself lowers risk, so train overall strength, not grip "for longevity".
+**Evidence:** In an 8-week RCT in physically inactive young men (n=10 per group, identical pull-up programmes twice a week), the group that added forearm work raised right-hand grip from 40.1 to 44.9 kg (12.0%) and left-hand grip from 37.3 to 42.5 kg (14.0%); the pull-up plus interval-training group gained 4.2% in the left hand (36.1 to 37.6 kg) and no significant change in the right. The group by time interaction was significant for the right hand (p = 0.004) and not for the left (p = 0.062). A meta-analysis of 24 trials (3,018 adults, mean age 73.3) found a small effect of general exercise training on handgrip (SMD 0.28, 95% CI 0.13-0.44) and suggested task-specific and multimodal training as the better stimulus.
+**Grade:** emerging
+**Applies to:** Physically inactive young men (trial); community-dwelling adults with a mean age over 70 (meta-analysis). No data in trained lifters.
+**Individual variation / conflicts:** No study compared forearm muscle size after compound lifting alone with added forearm work.
+**Sources:** [S916], [S917], [S419]
+
+### Forearm and grip training dose
+**Rule:** When grip or forearms are a goal, pick 2-4 forearm exercises (wrist curl, reverse wrist curl, reverse-grip curl, farmer's walk) and do about 3 sets each of about 12 reps, or about 30 s for carries, to or close to failure, twice a week, raising the load as strength improves. Isometric gripping also works: 5 sets of 5 maximal squeezes 3 times a week. Expect a measurable grip gain within about 3 weeks of 3 sessions a week. The same weekly volume spread over 3 or 10 sessions a week raised grip in both cases. A very short block (3 weeks) of light grip work may show nothing. Dead hangs and spring grippers were not tested; treat them as reasonable choices without a tested dose.
+**Evidence:** In the forearm group of an 8-week RCT (two 1 h sessions a week including pull-ups), each exercise was done for 3 x 12 to volitional failure (farmer walk 3 x 30 s), with loads increased as strength improved; grip rose 12.0% and 14.0%. In Barss 2018, five sets of five maximal handgrip contractions 3 times a week for 6 weeks raised trained-hand strength after the 9th session. In Boyes 2017, 4 weeks of isometric handgrip training totalling 120 reps a week, as 2 x 6 ten times a week (n=10) or 5 x 8 three times a week (n=9), raised grip strength and trained-limb muscle thickness. In Bartolome 2021, untrained young men doing 10 sets of 10 isotonic handgrip reps twice a week for 3 weeks at room temperature showed no change.
+**Grade:** emerging
+**Applies to:** Untrained or physically inactive young adults, mostly men, in small trials.
+**Individual variation / conflicts:** No meta-analysis or position stand covers direct forearm or grip training in adult lifters. Boyes gives no size for the muscle thickness change. Expected gains in trained lifters are unknown.
+**Sources:** [S916], [S918], [S919], [S920]
+
+### Lifting straps
+**Rule:** Straps are an acute tool: on heavy deadlift sets they reduce grip fatigue and make sets feel easier; on lat pulldowns they did not change the 1RM, reps or lat activation. No study shows whether straps change long-term back or forearm growth. If a client uses straps on heavy pulls and wants a strong grip, programme grip work directly (see "Forearm and grip training dose").
+**Evidence:** In 16 young men doing 4 x 4 deadlifts at 80% of their no-straps 1RM, grip fatigue was lower with straps and perceived exertion was lower in one strap condition. In 12 resistance-trained men (3 sets to concentric failure at 70% 1RM on the lat pulldown), 1RM was 96.5 kg with straps and 96.6 kg without, and reps per set, total reps and latissimus dorsi activation did not differ. A 2026 review found that straps can enhance maximal strength and grip perception, no consistent effects in pulling or back exercises, and no evidence on chronic effects.
+**Grade:** emerging
+**Applies to:** Young men, recreational to resistance-trained; acute sessions only.
+**Individual variation / conflicts:** None found; the long-term question is untested.
+**Sources:** [S921], [S922], [S923]
+
+### Elbow overuse with forearm work
+**Rule:** Outer-elbow pain with gripping or wrist extension (lateral epicondylitis) is a repetitive overload problem of the wrist extensors, and weightlifting and fitness are known settings for it. Convention, not tested: add forearm volume gradually, cut it back if outer or inner elbow pain appears with gripping, and get persistent pain assessed. No source gives a safe dose of grip or wrist volume.
+**Evidence:** A 2022 review describes lateral epicondylitis as caused by repetitive microtrauma and excessive overload of the extensor carpi radialis brevis, affecting about 1-3% of the population, and frequently seen in racquet sports and sports with functional overload of the elbow, including fitness and weight lifting.
+**Grade:** emerging
+**Applies to:** General population; no data from forearm training studies.
+**Individual variation / conflicts:** One narrative review; no injury rates from grip training were found.
+**Sources:** [S924]
 
 ## Older adults
 
