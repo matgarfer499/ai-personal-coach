@@ -95,6 +95,14 @@ def test_every_english_month_parses():
     assert hevy_csv.parse_datetime("3 Sept 2026, 9:05").month == 9
 
 
+def test_every_spanish_month_parses():
+    # Hevy set to Spanish writes "12 dic 2026, 16:44".
+    months = "ene feb mar abr may jun jul ago sept oct nov dic".split()
+    for number, month in enumerate(months, start=1):
+        assert hevy_csv.parse_datetime(f"3 {month} 2026, 9:05").month == number
+    assert hevy_csv.parse_datetime("12 dic. 2026, 16:44").month == 12
+
+
 def test_month_names_do_not_follow_a_spanish_locale():
     import locale
 

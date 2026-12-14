@@ -46,13 +46,16 @@ COMMON = {
 }
 UNIT_VARIANTS = ({"weight_kg", "distance_km"}, {"weight_lbs", "distance_miles"})
 
-# English month abbreviations, not %b: strptime's %b follows the locale (Spanish here).
+# English and Spanish month abbreviations (Hevy writes the app's language), not %b: strptime's
+# %b follows the machine's locale, not the app's. No abbreviation means a different month in
+# the other language.
 MONTHS = {
     m: i
-    for i, m in enumerate(
+    for months in (
         ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"],
-        start=1,
+        ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"],
     )
+    for i, m in enumerate(months, start=1)
 }
 HEVY_DATETIME = re.compile(
     r"^\s*(\d{1,2})\s+([A-Za-z]{3})[a-z]*\.?\s+(\d{4}),\s*(\d{1,2}):(\d{2})\s*$"

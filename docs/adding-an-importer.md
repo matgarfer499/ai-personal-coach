@@ -69,8 +69,8 @@ skips detection.
 - **Units:** convert to kg and km with `base.KG_PER_LB` and `base.KM_PER_MILE` (exact definitions).
   `base.metric(row, "weight_kg", "weight_lbs", KG_PER_LB, line)` reads whichever column is present.
 - **Warm-ups** must be marked `warmup`: weekly hard sets and progression skip them.
-- **Dates:** parse month names with an explicit English table, not `strptime("%b")`, which follows
-  the machine's locale. Raise `ImporterError` naming the bad value rather than dropping a row: a
+- **Dates:** parse month names with an explicit table (English and Spanish, as the app may export
+  in either; see `hevy_csv.MONTHS`), not `strptime("%b")`, which follows the machine's locale. Raise `ImporterError` naming the bad value rather than dropping a row: a
   lost timestamp removes a whole session from every weekly figure.
 - **Encoding:** open CSVs with `encoding="utf-8-sig"` (`base.read_rows` does) so a BOM does not end
   up in the first column's name. `base.read_rows` keeps identical rows: within one export they
